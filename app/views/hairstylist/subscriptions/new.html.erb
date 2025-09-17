@@ -1,0 +1,191 @@
+<% content_for :title, "Subscribe to #{@plan_data[:name]}" %>
+
+<div class="bg-gray-50 min-h-screen">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-center space-x-4 mb-4">
+        <%= link_to hairstylist_subscriptions_path, class: "text-indigo-600 hover:text-indigo-800" do %>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+          </svg>
+        <% end %>
+        <h1 class="text-3xl font-bold text-gray-900">Subscribe to <%= @plan_data[:name] %></h1>
+      </div>
+      <p class="text-gray-600">Complete your subscription and unlock powerful features for your beauty business</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- Plan Details -->
+      <div class="bg-white rounded-lg shadow-sm border p-6">
+        <div class="text-center mb-6">
+          <h2 class="text-2xl font-bold text-gray-900"><%= @plan_data[:name] %></h2>
+          <div class="mt-4">
+            <span class="text-4xl font-bold text-gray-900">$<%= @plan_data[:price] %></span>
+            <span class="text-gray-500">/month</span>
+          </div>
+          <div class="mt-2 text-sm text-gray-500">
+            $<%= (@plan_data[:price] * 10).to_i %>/year (2 months free)
+          </div>
+        </div>
+        
+        <div class="space-y-4 mb-6">
+          <h3 class="text-lg font-semibold text-gray-900">What's included:</h3>
+          <% @plan_data[:features].each do |feature| %>
+            <div class="flex items-center space-x-3">
+              <svg class="w-5 h-5 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              <span class="text-gray-700"><%= feature %></span>
+            </div>
+          <% end %>
+        </div>
+        
+        <!-- Billing Cycle Options -->
+        <div class="border-t pt-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Choose Billing Cycle</h3>
+          <div class="space-y-3">
+            <label class="flex items-center">
+              <input type="radio" name="billing_cycle" value="monthly" <%= 'checked' if @billing_cycle == 'monthly' %> 
+                     class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300" onchange="updateBillingCycle()">
+              <span class="ml-3 block text-sm text-gray-700">
+                Monthly - $<%= @plan_data[:price] %>/month
+              </span>
+            </label>
+            <label class="flex items-center">
+              <input type="radio" name="billing_cycle" value="yearly" <%= 'checked' if @billing_cycle == 'yearly' %> 
+                     class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300" onchange="updateBillingCycle()">
+              <span class="ml-3 block text-sm text-gray-700">
+                Yearly - $<%= (@plan_data[:price] * 10).to_i %>/year 
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 ml-2">
+                  Save $<%= (@plan_data[:price] * 2).to_i %>
+                </span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Subscription Form -->
+      <div class="bg-white rounded-lg shadow-sm border p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-6">Complete Your Subscription</h2>
+        
+        <%= form_with model: [@service_provider, :subscription], 
+            url: hairstylist_subscriptions_path, 
+            local: true, 
+            id: 'subscription-form',
+            class: 'space-y-6' do |form| %>
+          
+          <%= form.hidden_field :plan_name, value: @plan_name %>
+          <%= form.hidden_field :billing_cycle, value: @billing_cycle, id: 'billing_cycle_field' %>
+          
+          <!-- Business Information Review -->
+          <div class="border-b pb-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Business Information</h3>
+            <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <dt class="text-sm font-medium text-gray-500">Business Name</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= @service_provider.business_name %></dd>
+              </div>
+              <div>
+                <dt class="text-sm font-medium text-gray-500">Email</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= @service_provider.user.email %></dd>
+              </div>
+              <div>
+                <dt class="text-sm font-medium text-gray-500">Phone</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= @service_provider.phone %></dd>
+              </div>
+              <div>
+                <dt class="text-sm font-medium text-gray-500">Address</dt>
+                <dd class="mt-1 text-sm text-gray-900">
+                  <%= [@service_provider.address, @service_provider.city, @service_provider.state].join(', ') %>
+                </dd>
+              </div>
+            </dl>
+          </div>
+          
+          <!-- Terms and Conditions -->
+          <div>
+            <div class="flex items-start">
+              <div class="flex items-center h-5">
+                <input id="terms" name="terms" type="checkbox" required
+                       class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded">
+              </div>
+              <div class="ml-3 text-sm">
+                <label for="terms" class="text-gray-700">
+                  I agree to the 
+                  <a href="#" class="text-indigo-600 hover:text-indigo-500">Terms of Service</a> 
+                  and 
+                  <a href="#" class="text-indigo-600 hover:text-indigo-500">Privacy Policy</a>
+                </label>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Subscription Summary -->
+          <div class="bg-gray-50 p-4 rounded-lg">
+            <h4 class="text-sm font-medium text-gray-900 mb-2">Subscription Summary</h4>
+            <div class="flex justify-between text-sm text-gray-600 mb-1">
+              <span><%= @plan_data[:name] %> (<span id="cycle-display"><%= @billing_cycle.titleize %></span>)</span>
+              <span id="price-display">$<%= @billing_cycle == 'yearly' ? (@plan_data[:price] * 10).to_i : @plan_data[:price] %></span>
+            </div>
+            <div class="border-t border-gray-200 pt-2 flex justify-between text-sm font-medium text-gray-900">
+              <span>Total</span>
+              <span id="total-display">$<%= @billing_cycle == 'yearly' ? (@plan_data[:price] * 10).to_i : @plan_data[:price] %></span>
+            </div>
+          </div>
+          
+          <!-- Submit Button -->
+          <div>
+            <%= form.submit "Subscribe Now", 
+                class: "w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50",
+                id: 'subscribe-button' %>
+          </div>
+          
+          <div class="text-center text-sm text-gray-500">
+            <p>You will be redirected to Stripe to complete payment</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function updateBillingCycle() {
+  const selectedCycle = document.querySelector('input[name="billing_cycle"]:checked').value;
+  const billingCycleField = document.getElementById('billing_cycle_field');
+  const cycleDisplay = document.getElementById('cycle-display');
+  const priceDisplay = document.getElementById('price-display');
+  const totalDisplay = document.getElementById('total-display');
+  
+  billingCycleField.value = selectedCycle;
+  cycleDisplay.textContent = selectedCycle.charAt(0).toUpperCase() + selectedCycle.slice(1);
+  
+  const monthlyPrice = <%= @plan_data[:price] %>;
+  const yearlyPrice = monthlyPrice * 10; // 2 months free
+  
+  if (selectedCycle === 'yearly') {
+    priceDisplay.textContent = '$' + yearlyPrice;
+    totalDisplay.textContent = '$' + yearlyPrice;
+  } else {
+    priceDisplay.textContent = '$' + monthlyPrice;
+    totalDisplay.textContent = '$' + monthlyPrice;
+  }
+}
+
+// Form validation
+document.getElementById('subscription-form').addEventListener('submit', function(e) {
+  const termsCheckbox = document.getElementById('terms');
+  if (!termsCheckbox.checked) {
+    e.preventDefault();
+    alert('Please agree to the Terms of Service and Privacy Policy to continue.');
+    return false;
+  }
+  
+  // Disable submit button to prevent double submission
+  const submitButton = document.getElementById('subscribe-button');
+  submitButton.disabled = true;
+  submitButton.textContent = 'Processing...';
+});
+</script>

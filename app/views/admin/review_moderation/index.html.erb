@@ -1,0 +1,487 @@
+<% content_for :title, "Review Moderation Dashboard" %>
+
+<div class="min-h-screen bg-gray-50">
+  <!-- Header -->
+  <div class="bg-white shadow-sm border-b">
+    <div class="px-6 py-4">
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900">Review Moderation</h1>
+          <p class="text-gray-600">Manage and moderate customer reviews</p>
+        </div>
+        
+        <div class="flex items-center space-x-4">
+          <div class="dropdown dropdown-end">
+            <label tabindex="0" class="btn btn-primary btn-sm">
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"/>
+              </svg>
+              Actions
+            </label>
+            <ul tabindex="0" class="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-52">
+              <li><%= link_to "Statistics", statistics_admin_review_moderation_index_path %></li>
+              <li><%= link_to "Export Data", export_admin_review_moderation_index_path(format: :csv) %></li>
+              <li><a href="#" onclick="showBulkActionModal()">Bulk Actions</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Overview -->
+  <div class="px-6 py-4">
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+      <div class="stat bg-white rounded-lg shadow-sm">
+        <div class="stat-title">Total Reviews</div>
+        <div class="stat-value text-info"><%= @stats[:total] %></div>
+      </div>
+      
+      <div class="stat bg-white rounded-lg shadow-sm">
+        <div class="stat-title">Pending</div>
+        <div class="stat-value text-warning"><%= @stats[:pending] %></div>
+        <div class="stat-desc">Need review</div>
+      </div>
+      
+      <div class="stat bg-white rounded-lg shadow-sm">
+        <div class="stat-title">Flagged</div>
+        <div class="stat-value text-error"><%= @stats[:flagged] %></div>
+        <div class="stat-desc">Require attention</div>
+      </div>
+      
+      <div class="stat bg-white rounded-lg shadow-sm">
+        <div class="stat-title">Approved</div>
+        <div class="stat-value text-success"><%= @stats[:approved] %></div>
+        <div class="stat-desc">Published</div>
+      </div>
+      
+      <div class="stat bg-white rounded-lg shadow-sm">
+        <div class="stat-title">Rejected</div>
+        <div class="stat-value text-neutral"><%= @stats[:rejected] %></div>
+        <div class="stat-desc">Not published</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="px-6">
+    <div class="card bg-white shadow-lg">
+      <div class="card-body">
+        <!-- Filter Tabs -->
+        <div class="flex justify-between items-center mb-6">
+          <div class="tabs tabs-boxed">
+            <%= link_to "Pending (#{@stats[:pending]})", 
+                        admin_review_moderation_index_path(filter: 'pending'), 
+                        class: "tab #{'tab-active' if params[:filter].blank? || params[:filter] == 'pending'}" %>
+            <%= link_to "Flagged (#{@stats[:flagged]})", 
+                        admin_review_moderation_index_path(filter: 'flagged'), 
+                        class: "tab #{'tab-active' if params[:filter] == 'flagged'}" %>
+            <%= link_to "Approved (#{@stats[:approved]})", 
+                        admin_review_moderation_index_path(filter: 'approved'), 
+                        class: "tab #{'tab-active' if params[:filter] == 'approved'}" %>
+            <%= link_to "Rejected (#{@stats[:rejected]})", 
+                        admin_review_moderation_index_path(filter: 'rejected'), 
+                        class: "tab #{'tab-active' if params[:filter] == 'rejected'}" %>
+            <%= link_to "All (#{@stats[:total]})", 
+                        admin_review_moderation_index_path(filter: 'all'), 
+                        class: "tab #{'tab-active' if params[:filter] == 'all'}" %>
+          </div>
+
+          <div class="flex items-center space-x-2">
+            <button class="btn btn-sm btn-outline" onclick="selectAllReviews()">
+              Select All
+            </button>
+            <button class="btn btn-sm btn-outline" onclick="clearSelection()">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Reviews List -->
+        <div class="space-y-4">
+          <% if @reviews.any? %>
+            <% @reviews.each do |review| %>
+              <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors review-item" 
+                   data-review-id="<%= review.id %>">
+                <div class="flex items-start space-x-4">
+                  <!-- Selection Checkbox -->
+                  <input type="checkbox" class="checkbox review-checkbox mt-1" value="<%= review.id %>">
+                  
+                  <!-- Review Content -->
+                  <div class="flex-1">
+                    <div class="flex justify-between items-start mb-3">
+                      <div class="flex items-center space-x-3">
+                        <!-- Status Badge -->
+                        <span class="badge <%= review_status_badge_class(review.approval_status) %>">
+                          <%= review.approval_status.humanize %>
+                        </span>
+                        
+                        <!-- Flag Badge -->
+                        <% if review.flagged_for_moderation? %>
+                          <span class="badge badge-error">Flagged</span>
+                        <% end %>
+                        
+                        <!-- Sentiment Badge -->
+                        <span class="badge <%= sentiment_badge_class(review.sentiment_score) %>">
+                          <%= review.sentiment_score.humanize %>
+                        </span>
+                        
+                        <!-- Rating -->
+                        <div class="flex items-center">
+                          <%= render_stars(review.rating) %>
+                          <span class="ml-1 text-sm font-semibold"><%= review.rating %>/5</span>
+                        </div>
+                      </div>
+                      
+                      <div class="text-xs text-gray-500">
+                        <%= time_ago_in_words(review.created_at) %> ago
+                      </div>
+                    </div>
+
+                    <!-- Review Details -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-3">
+                      <div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wide">Customer</div>
+                        <div class="font-medium"><%= review.user.name %></div>
+                        <div class="text-sm text-gray-600"><%= review.user.email %></div>
+                      </div>
+                      
+                      <div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wide">Service Provider</div>
+                        <div class="font-medium"><%= review.service_provider.business_name %></div>
+                      </div>
+                      
+                      <div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wide">Service</div>
+                        <div class="font-medium"><%= review.booking.service.name %></div>
+                      </div>
+                    </div>
+
+                    <!-- Review Content -->
+                    <div class="mb-3">
+                      <h4 class="font-semibold text-lg mb-1"><%= review.title %></h4>
+                      <p class="text-gray-700 leading-relaxed">
+                        <%= truncate(review.comment, length: 200) %>
+                      </p>
+                    </div>
+
+                    <!-- Review Images -->
+                    <% if review.review_images.attached? %>
+                      <div class="flex items-center space-x-2 mb-3">
+                        <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <span class="text-sm text-gray-600">
+                          <%= pluralize(review.review_images.count, 'image') %> attached
+                        </span>
+                      </div>
+                    <% end %>
+
+                    <!-- Flag Reason -->
+                    <% if review.flagged_for_moderation? && review.flag_reason.present? %>
+                      <div class="alert alert-warning p-2 mb-3">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                        </svg>
+                        <span class="text-sm"><strong>Flag Reason:</strong> <%= review.flag_reason %></span>
+                      </div>
+                    <% end %>
+
+                    <!-- Admin Notes -->
+                    <% if review.admin_notes.present? %>
+                      <div class="alert alert-info p-2 mb-3">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span class="text-sm"><strong>Admin Notes:</strong> <%= review.admin_notes %></span>
+                      </div>
+                    <% end %>
+
+                    <!-- Action Buttons -->
+                    <div class="flex items-center justify-between pt-3 border-t">
+                      <div class="flex items-center space-x-2">
+                        <%= link_to "View Details", 
+                                    admin_review_moderation_path(review), 
+                                    class: "btn btn-sm btn-outline" %>
+                        
+                        <% unless review.approved? %>
+                          <button class="btn btn-sm btn-success" onclick="approveReview(<%= review.id %>)">
+                            Approve
+                          </button>
+                        <% end %>
+                        
+                        <% unless review.approved == false %>
+                          <button class="btn btn-sm btn-error" onclick="rejectReview(<%= review.id %>)">
+                            Reject
+                          </button>
+                        <% end %>
+                        
+                        <% if review.flagged_for_moderation? %>
+                          <button class="btn btn-sm btn-ghost" onclick="unflagReview(<%= review.id %>)">
+                            Unflag
+                          </button>
+                        <% else %>
+                          <button class="btn btn-sm btn-warning" onclick="flagReview(<%= review.id %>)">
+                            Flag
+                          </button>
+                        <% end %>
+                      </div>
+
+                      <div class="text-xs text-gray-500">
+                        ID: <%= review.id %>
+                        <% if review.moderated_at %>
+                          • Moderated <%= time_ago_in_words(review.moderated_at) %> ago
+                        <% end %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+
+            <!-- Pagination -->
+            <div class="flex justify-center mt-6">
+              <%= paginate @reviews if respond_to?(:paginate) %>
+            </div>
+          <% else %>
+            <!-- Empty State -->
+            <div class="text-center py-16">
+              <svg class="w-24 h-24 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <h3 class="text-xl font-semibold text-gray-600 mb-2">No reviews found</h3>
+              <p class="text-gray-500">
+                <% case params[:filter] %>
+                <% when 'pending' %>
+                  No reviews are pending approval.
+                <% when 'flagged' %>
+                  No reviews are currently flagged for moderation.
+                <% when 'approved' %>
+                  No reviews have been approved yet.
+                <% when 'rejected' %>
+                  No reviews have been rejected.
+                <% else %>
+                  No reviews match the current filter.
+                <% end %>
+              </p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk Action Modal -->
+<dialog id="bulkActionModal" class="modal">
+  <form method="dialog" class="modal-box">
+    <h3 class="font-bold text-lg">Bulk Actions</h3>
+    
+    <div class="py-4">
+      <p class="mb-4">Selected reviews: <span id="selectedCount">0</span></p>
+      
+      <div class="form-control mb-4">
+        <label class="label">
+          <span class="label-text">Action</span>
+        </label>
+        <select id="bulkActionType" class="select select-bordered w-full">
+          <option value="">Choose an action</option>
+          <option value="approve">Approve Selected</option>
+          <option value="reject">Reject Selected</option>
+          <option value="flag">Flag Selected</option>
+          <option value="unflag">Unflag Selected</option>
+        </select>
+      </div>
+      
+      <div class="form-control" id="bulkReasonContainer" style="display: none;">
+        <label class="label">
+          <span class="label-text">Reason (optional)</span>
+        </label>
+        <textarea id="bulkReason" class="textarea textarea-bordered" 
+                  placeholder="Enter reason for this action..."></textarea>
+      </div>
+    </div>
+    
+    <div class="modal-action">
+      <button type="button" class="btn" onclick="document.getElementById('bulkActionModal').close()">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="executeBulkAction()">Execute</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  let selectedReviews = new Set();
+
+  // Checkbox handling
+  document.addEventListener('change', function(e) {
+    if (e.target.classList.contains('review-checkbox')) {
+      const reviewId = e.target.value;
+      if (e.target.checked) {
+        selectedReviews.add(reviewId);
+      } else {
+        selectedReviews.delete(reviewId);
+      }
+      updateSelectedCount();
+    }
+  });
+
+  function selectAllReviews() {
+    const checkboxes = document.querySelectorAll('.review-checkbox');
+    checkboxes.forEach(checkbox => {
+      checkbox.checked = true;
+      selectedReviews.add(checkbox.value);
+    });
+    updateSelectedCount();
+  }
+
+  function clearSelection() {
+    const checkboxes = document.querySelectorAll('.review-checkbox');
+    checkboxes.forEach(checkbox => {
+      checkbox.checked = false;
+    });
+    selectedReviews.clear();
+    updateSelectedCount();
+  }
+
+  function updateSelectedCount() {
+    const count = selectedReviews.size;
+    document.getElementById('selectedCount').textContent = count;
+  }
+
+  // Individual review actions
+  function approveReview(reviewId) {
+    if (confirm('Are you sure you want to approve this review?')) {
+      performReviewAction(reviewId, 'approve');
+    }
+  }
+
+  function rejectReview(reviewId) {
+    const reason = prompt('Enter rejection reason (optional):');
+    performReviewAction(reviewId, 'reject', { reason: reason });
+  }
+
+  function flagReview(reviewId) {
+    const reason = prompt('Enter flag reason:');
+    if (reason) {
+      performReviewAction(reviewId, 'flag', { reason: reason });
+    }
+  }
+
+  function unflagReview(reviewId) {
+    if (confirm('Are you sure you want to unflag this review?')) {
+      performReviewAction(reviewId, 'unflag');
+    }
+  }
+
+  function performReviewAction(reviewId, action, params = {}) {
+    const formData = new FormData();
+    if (params.reason) {
+      formData.append('reason', params.reason);
+    }
+
+    fetch(`/admin/review_moderation/${reviewId}/${action}`, {
+      method: 'PATCH',
+      headers: {
+        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+      },
+      body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.status === 'success') {
+        showNotification(data.message, 'success');
+        setTimeout(() => window.location.reload(), 1000);
+      } else {
+        showNotification(data.message, 'error');
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      showNotification('An error occurred', 'error');
+    });
+  }
+
+  // Bulk actions
+  function showBulkActionModal() {
+    if (selectedReviews.size === 0) {
+      showNotification('Please select at least one review', 'warning');
+      return;
+    }
+    
+    updateSelectedCount();
+    document.getElementById('bulkActionModal').showModal();
+  }
+
+  document.getElementById('bulkActionType').addEventListener('change', function() {
+    const reasonContainer = document.getElementById('bulkReasonContainer');
+    const action = this.value;
+    
+    if (action === 'reject' || action === 'flag') {
+      reasonContainer.style.display = 'block';
+    } else {
+      reasonContainer.style.display = 'none';
+    }
+  });
+
+  function executeBulkAction() {
+    const action = document.getElementById('bulkActionType').value;
+    const reason = document.getElementById('bulkReason').value;
+    
+    if (!action) {
+      showNotification('Please select an action', 'warning');
+      return;
+    }
+    
+    if (selectedReviews.size === 0) {
+      showNotification('No reviews selected', 'warning');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('bulk_action', action);
+    formData.append('review_ids', Array.from(selectedReviews).join(','));
+    if (reason) {
+      formData.append('bulk_reason', reason);
+    }
+
+    fetch('/admin/review_moderation/bulk_action', {
+      method: 'POST',
+      headers: {
+        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+      },
+      body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.status === 'success') {
+        showNotification(data.message, 'success');
+        document.getElementById('bulkActionModal').close();
+        setTimeout(() => window.location.reload(), 1000);
+      } else {
+        showNotification(data.message, 'error');
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      showNotification('An error occurred', 'error');
+    });
+  }
+
+  function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type} fixed top-4 right-4 w-80 z-50 shadow-lg`;
+    notification.innerHTML = `
+      <span>${message}</span>
+      <button class="btn btn-sm btn-ghost" onclick="this.parentElement.remove()">✕</button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+      notification.remove();
+    }, 5000);
+  }
+</script>
+
+<% content_for :head do %>
+  <meta name="csrf-token" content="<%= form_authenticity_token %>">
+<% end %>

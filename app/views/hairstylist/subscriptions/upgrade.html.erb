@@ -1,0 +1,242 @@
+<% content_for :title, "Upgrade Your Plan" %>
+
+<div class="bg-gray-50 min-h-screen">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-center space-x-4 mb-4">
+        <%= link_to hairstylist_subscriptions_path, class: "text-indigo-600 hover:text-indigo-800" do %>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+          </svg>
+        <% end %>
+        <h1 class="text-3xl font-bold text-gray-900">Upgrade Your Plan</h1>
+      </div>
+      <p class="text-gray-600">Unlock more features and grow your beauty business with a higher-tier plan</p>
+    </div>
+
+    <!-- Current Plan -->
+    <% if @current_subscription %>
+      <div class="bg-white rounded-lg shadow-sm border p-6 mb-8">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Current Plan</h2>
+        
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-medium text-gray-900"><%= @current_subscription.plan_display_name %></h3>
+            <p class="text-gray-600">$<%= @current_subscription.monthly_price %>/month • <%= @current_subscription.billing_cycle.titleize %> billing</p>
+          </div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+            Current Plan
+          </span>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Available Upgrade Plans -->
+    <div class="bg-white rounded-lg shadow-sm border p-6">
+      <h2 class="text-xl font-semibold text-gray-900 mb-6">Available Upgrades</h2>
+      
+      <% if @available_upgrades.any? %>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <% @available_upgrades.each do |plan_key| %>
+            <% plan_data = @plan_data[plan_key] %>
+            <div class="relative border-2 border-indigo-200 rounded-lg p-6 bg-gradient-to-br from-indigo-50 to-white hover:border-indigo-300 transition-colors">
+              <!-- Popular badge for premium -->
+              <% if plan_key == 'premium' %>
+                <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                  <span class="bg-indigo-600 text-white px-4 py-1 rounded-full text-sm font-medium">
+                    Most Popular
+                  </span>
+                </div>
+              <% end %>
+              
+              <div class="text-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-900"><%= plan_data[:name] %></h3>
+                <div class="mt-4">
+                  <span class="text-4xl font-bold text-gray-900">$<%= plan_data[:price] %></span>
+                  <span class="text-gray-500">/month</span>
+                </div>
+                <div class="mt-2 text-sm text-gray-500">
+                  $<%= (plan_data[:price] * 10).to_i %>/year (2 months free)
+                </div>
+                
+                <!-- Savings calculation -->
+                <% if @current_subscription %>
+                  <% current_monthly = @current_subscription.monthly_price %>
+                  <% savings = plan_data[:price] - current_monthly %>
+                  <% if savings > 0 %>
+                    <div class="mt-2 inline-flex items-center px-3 py-1 rounded-full text-sm bg-green-100 text-green-800">
+                      Additional $<%= savings %>/month
+                    </div>
+                  <% end %>
+                <% end %>
+              </div>
+              
+              <!-- Features comparison -->
+              <div class="space-y-3 mb-8">
+                <% plan_data[:features].each do |feature| %>
+                  <div class="flex items-center space-x-3">
+                    <svg class="w-5 h-5 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span class="text-gray-700"><%= feature %></span>
+                  </div>
+                <% end %>
+              </div>
+              
+              <!-- Upgrade button -->
+              <div class="text-center">
+                <%= link_to "Upgrade to #{plan_data[:name]}", 
+                    new_hairstylist_subscription_path(plan: plan_key), 
+                    class: "w-full inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" %>
+              </div>
+              
+              <!-- What you get when upgrading -->
+              <div class="mt-6 pt-6 border-t border-gray-200">
+                <h4 class="text-sm font-medium text-gray-900 mb-3">New features you'll unlock:</h4>
+                <div class="space-y-2">
+                  <% 
+                    current_features = @current_subscription ? @current_subscription.plan_features : []
+                    new_features = plan_data[:features] - current_features
+                  %>
+                  <% if new_features.any? %>
+                    <% new_features.each do |feature| %>
+                      <div class="flex items-center space-x-2">
+                        <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        <span class="text-sm text-gray-600"><%= feature %></span>
+                      </div>
+                    <% end %>
+                  <% else %>
+                    <p class="text-sm text-gray-500">All current features plus enhanced limits and priority support</p>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+        
+        <!-- Upgrade process explanation -->
+        <div class="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
+          <div class="flex">
+            <div class="flex-shrink-0">
+              <svg class="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+              </svg>
+            </div>
+            <div class="ml-3">
+              <h3 class="text-sm font-medium text-blue-800">How upgrading works</h3>
+              <div class="mt-2 text-sm text-blue-700">
+                <ul class="list-disc space-y-1 pl-5">
+                  <li>You'll be charged the prorated difference for your current billing period</li>
+                  <li>Your new plan features will be available immediately</li>
+                  <li>Your next billing date remains the same</li>
+                  <li>You can downgrade or cancel anytime</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+      <% else %>
+        <!-- No upgrades available -->
+        <div class="text-center py-12">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+          </svg>
+          <h3 class="mt-2 text-sm font-medium text-gray-900">You're on the highest plan!</h3>
+          <p class="mt-1 text-sm text-gray-500">
+            You're already enjoying all the premium features available. Thank you for being a valued customer!
+          </p>
+          <div class="mt-6">
+            <%= link_to "Manage Current Plan", hairstylist_subscriptions_path, 
+                class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Feature comparison table (optional) -->
+    <% if @available_upgrades.any? %>
+      <div class="bg-white rounded-lg shadow-sm border mt-8 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-6">Feature Comparison</h2>
+        
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Feature
+                </th>
+                <% if @current_subscription %>
+                  <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Current (<%= @current_subscription.plan_display_name %>)
+                  </th>
+                <% end %>
+                <% @available_upgrades.each do |plan_key| %>
+                  <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <%= @plan_data[plan_key][:name] %>
+                  </th>
+                <% end %>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <%
+                all_features = [
+                  'Service listings',
+                  'Customer management',
+                  'Booking system', 
+                  'Email support',
+                  'Analytics dashboard',
+                  'Priority listing',
+                  'WhatsApp notifications',
+                  'Chat support',
+                  'Custom branding',
+                  'API access',
+                  'Multi-location',
+                  'Dedicated support'
+                ]
+              %>
+              
+              <% all_features.each do |feature| %>
+                <tr>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <%= feature %>
+                  </td>
+                  <% if @current_subscription %>
+                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                      <% if @current_subscription.plan_features.any? { |f| f.downcase.include?(feature.downcase.split.first) } %>
+                        <svg class="w-5 h-5 text-green-500 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                      <% else %>
+                        <svg class="w-5 h-5 text-gray-300 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                      <% end %>
+                    </td>
+                  <% end %>
+                  <% @available_upgrades.each do |plan_key| %>
+                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                      <% plan_features = @plan_data[plan_key][:features] %>
+                      <% if plan_features.any? { |f| f.downcase.include?(feature.downcase.split.first) } %>
+                        <svg class="w-5 h-5 text-green-500 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                      <% else %>
+                        <svg class="w-5 h-5 text-gray-300 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                      <% end %>
+                    </td>
+                  <% end %>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

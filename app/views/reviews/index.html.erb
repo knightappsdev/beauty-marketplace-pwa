@@ -1,0 +1,311 @@
+<% content_for :title, "Reviews - #{@service_provider.business_name}" %>
+
+<div class="container mx-auto px-4 py-6 max-w-6xl">
+  <!-- Header -->
+  <div class="mb-8">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <%= link_to service_provider_path(@service_provider), class: "btn btn-ghost btn-sm mb-2" do %>
+          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+          </svg>
+          Back to Profile
+        <% end %>
+        <h1 class="text-3xl font-bold text-gray-900">Reviews</h1>
+        <p class="text-gray-600"><%= @service_provider.business_name %></p>
+      </div>
+      
+      <% if current_user %>
+        <%= link_to "Write a Review", 
+                    new_service_provider_review_path(@service_provider), 
+                    class: "btn btn-primary" %>
+      <% else %>
+        <%= link_to "Sign in to Review", 
+                    sign_in_path, 
+                    class: "btn btn-outline" %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Review Statistics -->
+    <div class="lg:col-span-1">
+      <div class="card bg-base-100 shadow-lg sticky top-4">
+        <div class="card-body">
+          <h2 class="card-title">Review Summary</h2>
+          
+          <!-- Overall Rating -->
+          <div class="text-center py-6">
+            <div class="text-5xl font-bold text-primary mb-2">
+              <%= @average_rating %>
+            </div>
+            <div class="text-xl mb-2">
+              <%= render_stars(@average_rating) %>
+            </div>
+            <p class="text-gray-600">
+              Based on <%= pluralize(@total_reviews, 'review') %>
+            </p>
+          </div>
+
+          <!-- Rating Distribution -->
+          <div class="space-y-2">
+            <% (1..5).reverse_each do |rating| %>
+              <% count = @rating_distribution[rating] || 0 %>
+              <% percentage = @total_reviews > 0 ? (count.to_f / @total_reviews * 100).round(1) : 0 %>
+              
+              <div class="flex items-center space-x-3">
+                <span class="text-sm font-medium"><%= rating %> ★</span>
+                <div class="flex-1 bg-gray-200 rounded-full h-2">
+                  <div class="bg-primary h-2 rounded-full transition-all duration-300" 
+                       style="width: <%= percentage %>%"></div>
+                </div>
+                <span class="text-xs text-gray-600 w-12 text-right">
+                  <%= count %>
+                </span>
+              </div>
+            <% end %>
+          </div>
+
+          <!-- Filter Options -->
+          <div class="mt-6">
+            <h3 class="font-semibold mb-3">Filter Reviews</h3>
+            <div class="space-y-2">
+              <%= link_to "All Reviews (#{@total_reviews})", 
+                          service_provider_reviews_path(@service_provider), 
+                          class: "btn btn-sm btn-outline w-full justify-start #{'btn-active' if params[:rating].blank?}" %>
+              
+              <% (1..5).reverse_each do |rating| %>
+                <% count = @rating_distribution[rating] || 0 %>
+                <%= link_to "#{rating} Stars (#{count})", 
+                            service_provider_reviews_path(@service_provider, rating: rating), 
+                            class: "btn btn-sm btn-outline w-full justify-start #{'btn-active' if params[:rating] == rating.to_s}" %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews List -->
+    <div class="lg:col-span-2">
+      <% if @reviews.any? %>
+        <div class="space-y-6">
+          <% @reviews.each do |review| %>
+            <div class="card bg-base-100 shadow-md hover:shadow-lg transition-shadow">
+              <div class="card-body">
+                <!-- Review Header -->
+                <div class="flex items-start justify-between mb-4">
+                  <div class="flex items-center space-x-3">
+                    <div class="avatar">
+                      <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                        <span class="font-semibold text-primary">
+                          <%= review.user.name.first.upcase %>
+                        </span>
+                      </div>
+                    </div>
+                    <div>
+                      <h3 class="font-semibold"><%= review.user.name %></h3>
+                      <div class="flex items-center space-x-2">
+                        <div class="text-yellow-400">
+                          <%= render_stars(review.rating) %>
+                        </div>
+                        <span class="text-sm text-gray-500">
+                          <%= time_ago_in_words(review.created_at) %> ago
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Action Menu -->
+                  <div class="dropdown dropdown-end">
+                    <label tabindex="0" class="btn btn-ghost btn-sm">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/>
+                      </svg>
+                    </label>
+                    <ul tabindex="0" class="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-52">
+                      <% if current_user == review.user %>
+                        <li><%= link_to "Edit Review", edit_review_path(review) %></li>
+                        <li>
+                          <%= button_to "Delete Review", 
+                                        review_path(review), 
+                                        method: :delete,
+                                        confirm: "Are you sure?",
+                                        class: "text-error" %>
+                        </li>
+                      <% else %>
+                        <li>
+                          <a href="#" onclick="reportReview(<%= review.id %>)">
+                            Report Review
+                          </a>
+                        </li>
+                      <% end %>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Review Content -->
+                <div class="mb-4">
+                  <h4 class="font-semibold text-lg mb-2"><%= review.title %></h4>
+                  <p class="text-gray-700 leading-relaxed"><%= simple_format(review.comment) %></p>
+                </div>
+
+                <!-- Review Images -->
+                <% if review.review_images.attached? %>
+                  <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-4">
+                    <% review.review_images.each do |image| %>
+                      <div class="aspect-square rounded-lg overflow-hidden cursor-pointer"
+                           onclick="openImageModal('<%= url_for(image) %>')">
+                        <%= image_tag image, 
+                                     class: "w-full h-full object-cover hover:scale-105 transition-transform" %>
+                      </div>
+                    <% end %>
+                  </div>
+                <% end %>
+
+                <!-- Service Info -->
+                <div class="text-xs text-gray-500 mb-4">
+                  Service: <%= review.booking.service.name %>
+                  • Booked on <%= review.booking.created_at.strftime('%B %d, %Y') %>
+                </div>
+
+                <!-- Review Actions -->
+                <div class="flex items-center justify-between pt-4 border-t">
+                  <div class="flex items-center space-x-4">
+                    <button class="btn btn-ghost btn-sm" onclick="voteHelpful(<%= review.id %>)">
+                      <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/>
+                      </svg>
+                      Helpful
+                    </button>
+                    <button class="btn btn-ghost btn-sm" onclick="voteNotHelpful(<%= review.id %>)">
+                      <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14H5.236a2 2 0 01-1.789-2.894l3.5-7A2 2 0 018.736 3h4.018a2 2 0 01.485.06l3.76.7m-7 10v5a2 2 0 002 2h.096c.5 0 .905-.405.905-.905 0-.714.211-1.412.608-2.006L17 13V4m-7 10h2m5-10h2a2 2 0 012 2v6a2 2 0 01-2 2h-2.5"/>
+                      </svg>
+                      Not Helpful
+                    </button>
+                  </div>
+
+                  <!-- Sentiment Badge -->
+                  <% sentiment = review.sentiment_score %>
+                  <span class="badge <%= sentiment == 'positive' ? 'badge-success' : sentiment == 'negative' ? 'badge-error' : 'badge-info' %>">
+                    <%= sentiment.humanize %>
+                  </span>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex justify-center mt-8">
+          <%= paginate @reviews, theme: 'twitter_bootstrap_4' if respond_to?(:paginate) %>
+        </div>
+      <% else %>
+        <!-- Empty State -->
+        <div class="card bg-base-100 shadow-lg">
+          <div class="card-body text-center py-16">
+            <svg class="w-24 h-24 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
+            </svg>
+            <h3 class="text-xl font-semibold text-gray-600 mb-2">No Reviews Yet</h3>
+            <p class="text-gray-500 mb-6">Be the first to share your experience!</p>
+            <% if current_user %>
+              <%= link_to "Write the First Review", 
+                          new_service_provider_review_path(@service_provider), 
+                          class: "btn btn-primary" %>
+            <% else %>
+              <%= link_to "Sign in to Review", 
+                          sign_in_path, 
+                          class: "btn btn-outline" %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- Image Modal -->
+<dialog id="imageModal" class="modal">
+  <form method="dialog" class="modal-box w-11/12 max-w-3xl">
+    <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+    <img id="modalImage" src="" alt="Review Image" class="w-full rounded-lg">
+  </form>
+</dialog>
+
+<script>
+  function reportReview(reviewId) {
+    const reason = prompt("Please specify the reason for reporting this review:");
+    if (reason) {
+      fetch(`/reviews/${reviewId}/report`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+        },
+        body: JSON.stringify({ reason: reason })
+      })
+      .then(response => response.json())
+      .then(data => {
+        alert(data.message);
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while reporting the review.');
+      });
+    }
+  }
+
+  function voteHelpful(reviewId) {
+    voteOnReview(reviewId, 'helpful');
+  }
+
+  function voteNotHelpful(reviewId) {
+    voteOnReview(reviewId, 'not_helpful');
+  }
+
+  function voteOnReview(reviewId, voteType) {
+    fetch(`/reviews/${reviewId}/vote`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+      },
+      body: JSON.stringify({ vote_type: voteType })
+    })
+    .then(response => response.json())
+    .then(data => {
+      // Show a subtle notification instead of alert
+      showNotification(data.message);
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    });
+  }
+
+  function openImageModal(imageSrc) {
+    document.getElementById('modalImage').src = imageSrc;
+    document.getElementById('imageModal').showModal();
+  }
+
+  function showNotification(message) {
+    // Create a toast notification
+    const notification = document.createElement('div');
+    notification.className = 'alert alert-success fixed top-4 right-4 w-80 z-50 shadow-lg';
+    notification.innerHTML = `
+      <span>${message}</span>
+      <button class="btn btn-sm btn-ghost" onclick="this.parentElement.remove()">✕</button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+      notification.remove();
+    }, 3000);
+  }
+</script>
+
+<% content_for :head do %>
+  <meta name="csrf-token" content="<%= form_authenticity_token %>">
+<% end %>

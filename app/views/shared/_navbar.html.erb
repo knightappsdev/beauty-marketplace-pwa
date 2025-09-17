@@ -1,0 +1,92 @@
+<div class="navbar bg-base-100 shadow-sm sticky top-0 z-50">
+  <div class="navbar-start">
+    <div class="dropdown">
+      <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16"></path>
+        </svg>
+      </div>
+      <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52">
+        <%= link_to "Browse Professionals", service_providers_path, class: "menu-item" %>
+        <% if current_user&.customer? %>
+          <%= link_to "My Bookings", customer_bookings_path, class: "menu-item" %>
+          <%= link_to "Chat", chat_index_path, class: "menu-item" %>
+          <%= link_to "My Reviews", customer_reviews_path, class: "menu-item" %>
+        <% elsif current_user&.hairstylist? %>
+          <%= link_to "My Dashboard", hairstylist_root_path, class: "menu-item" %>
+          <%= link_to "My Services", hairstylist_services_path, class: "menu-item" %>
+          <%= link_to "Bookings", hairstylist_bookings_path, class: "menu-item" %>
+          <%= link_to "Chat", chat_index_path, class: "menu-item" %>
+        <% elsif current_user&.super_admin? %>
+          <%= link_to "Admin Dashboard", admin_root_path, class: "menu-item" %>
+        <% end %>
+      </ul>
+    </div>
+    <%= link_to root_path, class: "btn btn-ghost text-xl font-bold" do %>
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-600 rounded-lg flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+          </svg>
+        </div>
+        <span class="hidden sm:inline bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+          Beauty Marketplace
+        </span>
+      </div>
+    <% end %>
+  </div>
+  
+  <div class="navbar-center hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      <li><%= link_to "Browse Professionals", service_providers_path, class: "btn btn-ghost" %></li>
+      <% if current_user&.customer? %>
+        <li><%= link_to "My Bookings", customer_bookings_path, class: "btn btn-ghost" %></li>
+        <li><%= link_to "Chat", chat_index_path, class: "btn btn-ghost" %></li>
+        <li><%= link_to "My Reviews", customer_reviews_path, class: "btn btn-ghost" %></li>
+      <% elsif current_user&.hairstylist? %>
+        <li><%= link_to "Dashboard", hairstylist_root_path, class: "btn btn-ghost" %></li>
+        <li><%= link_to "Services", hairstylist_services_path, class: "btn btn-ghost" %></li>
+        <li><%= link_to "Bookings", hairstylist_bookings_path, class: "btn btn-ghost" %></li>
+        <li><%= link_to "Chat", chat_index_path, class: "btn btn-ghost" %></li>
+      <% elsif current_user&.super_admin? %>
+        <li><%= link_to "Admin Dashboard", admin_root_path, class: "btn btn-ghost" %></li>
+      <% end %>
+    </ul>
+  </div>
+  
+  <div class="navbar-end">
+    <% if current_user %>
+      <!-- User is logged in -->
+      <div class="dropdown dropdown-end">
+        <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
+          <div class="w-10 rounded-full bg-primary/10 flex items-center justify-center">
+            <% if current_user.avatar.present? %>
+              <img src="<%= current_user.avatar %>" alt="<%= current_user.name %>" class="w-10 h-10 rounded-full">
+            <% else %>
+              <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+              </svg>
+            <% end %>
+          </div>
+        </div>
+        <ul tabindex="0" class="mt-3 z-[1] p-2 shadow menu menu-sm dropdown-content bg-base-100 rounded-box w-52">
+          <li><a class="font-semibold"><%= current_user.name %></a></li>
+          <li><a class="text-sm text-base-content/60 mb-2"><%= current_user.role.humanize %></a></li>
+          <div class="divider my-1"></div>
+          <li><%= link_to "Profile Settings", profile_path %></li>
+          <% if current_user.hairstylist? %>
+            <li><%= link_to "Business Profile", hairstylist_profile_path %></li>
+          <% end %>
+          <div class="divider my-1"></div>
+          <li><%= button_to "Sign Out", sign_out_path, method: :delete, class: "text-error" %></li>
+        </ul>
+      </div>
+    <% else %>
+      <!-- User is not logged in -->
+      <div class="flex gap-2">
+        <%= link_to "Sign In", sign_in_path, class: "btn btn-ghost" %>
+        <%= link_to "Sign Up", sign_up_path, class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

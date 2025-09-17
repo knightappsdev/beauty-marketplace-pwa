@@ -1,0 +1,358 @@
+<% content_for :title, "Profile - #{@service_provider.business_name}" %>
+
+<div class="min-h-screen bg-gray-50">
+  <!-- Header Section -->
+  <div class="bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900 mb-2">Profile Management</h1>
+          <p class="text-gray-600">
+            Update your business information and service offerings
+          </p>
+        </div>
+        
+        <!-- Back to Dashboard -->
+        <div class="mt-4 sm:mt-0">
+          <%= link_to hairstylist_root_path, class: "btn btn-outline btn-sm" do %>
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+            Back to Dashboard
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Profile Overview -->
+      <div class="lg:col-span-1">
+        <div class="card bg-white shadow sticky top-8">
+          <div class="card-body text-center">
+            <div class="w-24 h-24 mx-auto mb-4">
+              <% if @service_provider.profile_image.present? %>
+                <img src="<%= @service_provider.profile_image %>" 
+                     alt="<%= @service_provider.business_name %>" 
+                     class="w-24 h-24 rounded-full object-cover">
+              <% else %>
+                <div class="w-24 h-24 bg-gradient-to-r from-pink-100 to-purple-100 rounded-full flex items-center justify-center">
+                  <svg class="w-12 h-12 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                  </svg>
+                </div>
+              <% end %>
+            </div>
+            
+            <h3 class="text-xl font-bold text-gray-900 mb-2">
+              <%= @service_provider.business_name %>
+            </h3>
+            
+            <div class="flex items-center justify-center gap-2 mb-4">
+              <div class="rating rating-sm">
+                <% (1..5).each do |i| %>
+                  <input type="radio" class="mask mask-star-2 bg-orange-400" disabled 
+                         <%= 'checked' if i == @service_provider.average_rating.round %>>
+                <% end %>
+              </div>
+              <span class="text-sm font-medium">
+                <%= @service_provider.average_rating.round(1) %>
+                (<%= @service_provider.total_reviews %> reviews)
+              </span>
+            </div>
+
+            <div class="space-y-2 text-sm text-gray-600">
+              <div class="flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                <span><%= @service_provider.city %>, <%= @service_provider.state %></span>
+              </div>
+              
+              <div class="flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span><%= @service_provider.years_of_experience %> years experience</span>
+              </div>
+              
+              <div class="flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                </svg>
+                <span>Starting from $<%= @service_provider.minimum_charge %></span>
+              </div>
+            </div>
+
+            <div class="mt-6">
+              <% if @service_provider.subscription_active? %>
+                <span class="badge badge-success gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  Active Subscription
+                </span>
+              <% else %>
+                <span class="badge badge-warning gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                  </svg>
+                  Subscription Inactive
+                </span>
+              <% end %>
+            </div>
+
+            <div class="mt-6 space-y-3">
+              <%= link_to hairstylist_profile_path, class: "btn btn-primary btn-block" do %>
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+                Edit Profile
+              <% end %>
+              
+              <%= link_to service_provider_path(@service_provider), target: "_blank", class: "btn btn-outline btn-block" do %>
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+                View Public Profile
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="lg:col-span-2 space-y-8">
+        <!-- Services Section -->
+        <div class="card bg-white shadow">
+          <div class="card-body">
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="card-title text-xl">Your Services</h2>
+              <%= link_to "Manage Services", hairstylist_services_path, class: "btn btn-primary btn-sm" %>
+            </div>
+
+            <% if @services.any? %>
+              <div class="grid gap-4">
+                <% @services.each do |service| %>
+                  <div class="border border-gray-200 rounded-lg p-4 hover:border-primary transition-colors">
+                    <div class="flex justify-between items-start">
+                      <div class="flex-1">
+                        <h3 class="font-semibold text-lg text-gray-900 mb-2">
+                          <%= service.name %>
+                        </h3>
+                        <p class="text-gray-600 mb-3">
+                          <%= service.description %>
+                        </p>
+                        <div class="flex items-center gap-4 text-sm text-gray-500">
+                          <span class="flex items-center gap-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <%= service.duration %> mins
+                          </span>
+                          <span class="badge badge-outline badge-sm">
+                            <%= service.category.humanize %>
+                          </span>
+                          <% unless service.active? %>
+                            <span class="badge badge-error badge-sm">Inactive</span>
+                          <% end %>
+                        </div>
+                      </div>
+                      <div class="text-right ml-4">
+                        <div class="text-2xl font-bold text-primary">
+                          $<%= service.price %>
+                        </div>
+                        <div class="text-sm text-gray-500 mt-1">
+                          <%= link_to "Edit", edit_hairstylist_service_path(service), class: "link link-primary" %>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            <% else %>
+              <div class="text-center py-8 text-gray-500">
+                <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"></path>
+                </svg>
+                <p class="text-lg mb-2">No services added yet</p>
+                <p>Add services to start receiving bookings from customers</p>
+                <div class="mt-4">
+                  <%= link_to "Add Your First Service", new_hairstylist_service_path, class: "btn btn-primary" %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Business Information -->
+        <div class="card bg-white shadow">
+          <div class="card-body">
+            <h2 class="card-title text-xl mb-6">Business Information</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="label font-semibold">Business Name</label>
+                <div class="text-gray-900"><%= @service_provider.business_name %></div>
+              </div>
+              
+              <div>
+                <label class="label font-semibold">Phone Number</label>
+                <div class="text-gray-900"><%= @service_provider.phone %></div>
+              </div>
+              
+              <div>
+                <label class="label font-semibold">Email Address</label>
+                <div class="text-gray-900"><%= @service_provider.email %></div>
+              </div>
+              
+              <div>
+                <label class="label font-semibold">Years of Experience</label>
+                <div class="text-gray-900"><%= @service_provider.years_of_experience %> years</div>
+              </div>
+              
+              <div class="md:col-span-2">
+                <label class="label font-semibold">Business Address</label>
+                <div class="text-gray-900">
+                  <%= @service_provider.address %><br>
+                  <%= @service_provider.city %>, <%= @service_provider.state %> <%= @service_provider.zip_code %>
+                </div>
+              </div>
+              
+              <% if @service_provider.description.present? %>
+                <div class="md:col-span-2">
+                  <label class="label font-semibold">Description</label>
+                  <div class="text-gray-900">
+                    <%= simple_format(@service_provider.description) %>
+                  </div>
+                </div>
+              <% end %>
+
+              <div>
+                <label class="label font-semibold">Minimum Charge</label>
+                <div class="text-gray-900">$<%= @service_provider.minimum_charge %></div>
+              </div>
+              
+              <div>
+                <label class="label font-semibold">Travel Radius</label>
+                <div class="text-gray-900"><%= @service_provider.travel_radius %> miles</div>
+              </div>
+
+              <% if @service_provider.languages.present? %>
+                <div>
+                  <label class="label font-semibold">Languages</label>
+                  <div class="text-gray-900"><%= @service_provider.languages %></div>
+                </div>
+              <% end %>
+
+              <% if @service_provider.website.present? %>
+                <div>
+                  <label class="label font-semibold">Website</label>
+                  <div class="text-gray-900">
+                    <a href="<%= @service_provider.website %>" target="_blank" class="link link-primary">
+                      <%= @service_provider.website %>
+                    </a>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="text-center">
+              <%= link_to "Update Business Information", hairstylist_profile_path, class: "btn btn-outline" %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Social Media & Contact -->
+        <div class="card bg-white shadow">
+          <div class="card-body">
+            <h2 class="card-title text-xl mb-6">Social Media & Contact</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <% if @service_provider.instagram_handle.present? %>
+                <div>
+                  <label class="label font-semibold">Instagram</label>
+                  <div class="text-gray-900">
+                    <a href="https://instagram.com/<%= @service_provider.instagram_handle %>" 
+                       target="_blank" 
+                       class="link link-primary flex items-center gap-2">
+                      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 6.624 5.367 11.99 11.988 11.99S24.005 18.611 24.005 11.987C24.005 5.367 18.639.001 12.017.001zm5.568 8.162c-.003 1.3-.016 2.599-.016 3.899-.663.003-1.33.004-1.993.005v5.936h-2.57v-5.936H9.999v-1.993h3.007c.004-.663.007-1.33.007-1.993h2.57c0 .663-.003 1.33-.005 1.993 1.33-.001 2.663-.005 3.993-.005.03.663.002 1.33-.006 1.994z"/>
+                      </svg>
+                      @<%= @service_provider.instagram_handle %>
+                    </a>
+                  </div>
+                </div>
+              <% end %>
+
+              <% if @service_provider.facebook_url.present? %>
+                <div>
+                  <label class="label font-semibold">Facebook</label>
+                  <div class="text-gray-900">
+                    <a href="<%= @service_provider.facebook_url %>" 
+                       target="_blank" 
+                       class="link link-primary flex items-center gap-2">
+                      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                      </svg>
+                      Facebook Page
+                    </a>
+                  </div>
+                </div>
+              <% end %>
+
+              <div>
+                <label class="label font-semibold">WhatsApp Support</label>
+                <div class="text-gray-900">
+                  <a href="https://wa.me/447756183484" 
+                     target="_blank" 
+                     class="link link-success flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.568-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"></path>
+                    </svg>
+                    +44 7756 183484
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // PWA-like interactions
+  document.addEventListener('DOMContentLoaded', function() {
+    // Add smooth scroll behavior
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({
+            behavior: 'smooth'
+          });
+        }
+      });
+    });
+
+    // Add loading states for profile actions
+    const profileButtons = document.querySelectorAll('.btn');
+    profileButtons.forEach(button => {
+      if (button.getAttribute('href')) {
+        button.addEventListener('click', function() {
+          if (!this.getAttribute('target')) {
+            this.classList.add('loading');
+          }
+        });
+      }
+    });
+  });
+</script>

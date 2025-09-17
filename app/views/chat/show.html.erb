@@ -1,0 +1,259 @@
+<% content_for :title, "Chat - #{@booking.booking_reference}" %>
+
+<div class="h-screen flex flex-col bg-gray-50">
+  <!-- Chat Header -->
+  <div class="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center space-x-4">
+      <%= link_to chat_index_path, class: "btn btn-ghost btn-sm" do %>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Back
+      <% end %>
+      
+      <div>
+        <h1 class="font-semibold text-lg"><%= @booking.booking_reference %></h1>
+        <p class="text-sm text-gray-600">
+          <%= @booking.service.name %> • 
+          <% if current_user.is_a?(User) %>
+            with <%= @booking.service_provider.business_name %>
+          <% elsif current_user.is_a?(ServiceProvider) %>
+            with <%= @booking.user.name %>
+          <% else %>
+            <%= @booking.user.name %> ↔ <%= @booking.service_provider.business_name %>
+          <% end %>
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center space-x-4">
+      <div id="connection-status" class="connection-status"></div>
+      
+      <div class="dropdown dropdown-end">
+        <label tabindex="0" class="btn btn-ghost btn-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/>
+          </svg>
+        </label>
+        <ul tabindex="0" class="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-52">
+          <li><%= link_to "Booking Details", [@booking] %></li>
+          <% if current_user.is_a?(Administrator) %>
+            <li><%= link_to "Admin View", admin_chat_monitoring_path(@booking) %></li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Messages Container -->
+  <div class="flex-1 overflow-hidden">
+    <div id="chat-messages" class="h-full overflow-y-auto p-4 space-y-4">
+      <% @chat_messages.each do |message| %>
+        <div class="chat <%= message.sender_type == @current_user_type ? 'chat-end' : 'chat-start' %>" 
+             data-message-id="<%= message.id %>">
+          <div class="chat-image avatar">
+            <div class="w-10 rounded-full bg-neutral text-neutral-content flex items-center justify-center">
+              <%= get_avatar_icon(message.sender_type) %>
+            </div>
+          </div>
+          <div class="chat-header">
+            <%= message.sender_name %>
+            <time class="text-xs opacity-50 ml-1">
+              <%= message.created_at.strftime('%H:%M') %>
+            </time>
+            <% if message.admin_flagged? %>
+              <span class="badge badge-warning badge-xs ml-1">Flagged</span>
+            <% end %>
+          </div>
+          <div class="chat-bubble <%= message.sender_type == @current_user_type ? 'chat-bubble-primary' : 'chat-bubble-secondary' %>">
+            <%= simple_format(message.message) %>
+            <% if message.admin_notes.present? %>
+              <div class="text-xs mt-1 opacity-75">
+                <strong>Admin Note:</strong> <%= message.admin_notes %>
+              </div>
+            <% end %>
+          </div>
+          <% if message.read_at %>
+            <div class="chat-footer opacity-50 text-xs">
+              Read <%= time_ago_in_words(message.read_at) %> ago
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Typing Indicator -->
+  <div id="typing-indicator" class="px-4 py-2 min-h-[2rem]">
+    <!-- Typing indicator will appear here -->
+  </div>
+
+  <!-- Message Input -->
+  <div class="bg-white border-t border-gray-200 p-4">
+    <%= form_with url: chat_create_message_path(@booking), 
+                  method: :post, 
+                  id: 'chat-message-form',
+                  local: false,
+                  class: 'flex items-end space-x-3' do |form| %>
+      
+      <!-- File Upload -->
+      <label for="file-upload" class="btn btn-ghost btn-sm">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+        </svg>
+      </label>
+      <input id="file-upload" type="file" class="hidden" accept="image/*,application/pdf,.doc,.docx">
+
+      <!-- Message Input -->
+      <div class="flex-1">
+        <%= form.text_area :message, 
+                          id: 'message-input',
+                          placeholder: 'Type your message...',
+                          rows: 1,
+                          class: 'textarea textarea-bordered w-full resize-none',
+                          style: 'min-height: 2.5rem; max-height: 8rem;' %>
+      </div>
+
+      <!-- Send Button -->
+      <%= form.submit 'Send', 
+                      id: 'send-button',
+                      class: 'btn btn-primary' %>
+    <% end %>
+
+    <!-- Chat Info -->
+    <div class="flex justify-between items-center mt-2 text-xs text-gray-500">
+      <div class="flex items-center space-x-4">
+        <div class="flex items-center space-x-1">
+          <div class="w-2 h-2 bg-green-500 rounded-full" data-user-type="customer"></div>
+          <span>Customer</span>
+        </div>
+        <div class="flex items-center space-x-1">
+          <div class="w-2 h-2 bg-blue-500 rounded-full" data-user-type="hairstylist"></div>
+          <span>Hairstylist</span>
+        </div>
+        <% if current_user.is_a?(Administrator) %>
+          <div class="flex items-center space-x-1">
+            <div class="w-2 h-2 bg-purple-500 rounded-full" data-user-type="admin"></div>
+            <span>Admin</span>
+          </div>
+        <% end %>
+      </div>
+      <div>
+        Press <kbd class="kbd kbd-xs">Enter</kbd> to send, <kbd class="kbd kbd-xs">Shift+Enter</kbd> for new line
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Initialize Chat System -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    window.chatSystem = new ChatSystem(
+      <%= @booking.id %>,
+      '<%= @current_user_type %>',
+      <%= @current_user_id %>
+    );
+
+    // Auto-resize textarea
+    const messageInput = document.getElementById('message-input');
+    messageInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 128) + 'px';
+    });
+
+    // Handle file upload
+    document.getElementById('file-upload').addEventListener('change', function(e) {
+      if (e.target.files.length > 0) {
+        const formData = new FormData();
+        formData.append('file', e.target.files[0]);
+        
+        fetch('<%= chat_upload_file_path(@booking) %>', {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.status === 'success') {
+            // File uploaded successfully
+            console.log('File uploaded:', data);
+          } else {
+            alert('File upload failed: ' + data.message);
+          }
+        })
+        .catch(error => {
+          console.error('File upload error:', error);
+          alert('File upload failed');
+        });
+      }
+    });
+  });
+</script>
+
+<style>
+  .chat {
+    transition: all 0.2s ease;
+  }
+
+  .chat:hover {
+    transform: translateY(-1px);
+  }
+
+  .flagged-message {
+    border-left: 4px solid #f59e0b;
+    background-color: #fffbeb;
+  }
+
+  .connection-status {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-weight: 500;
+  }
+
+  .connection-status.connected {
+    background-color: #10b981;
+    color: white;
+  }
+
+  .connection-status.disconnected {
+    background-color: #ef4444;
+    color: white;
+    animation: pulse 2s infinite;
+  }
+
+  .status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+  }
+
+  .status-indicator.online {
+    background-color: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+  }
+
+  .status-indicator.offline {
+    background-color: #6b7280;
+  }
+
+  #chat-messages {
+    scroll-behavior: smooth;
+  }
+
+  .kbd {
+    background-color: #e5e7eb;
+    color: #374151;
+    padding: 0.125rem 0.25rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-family: monospace;
+  }
+</style>
+
+<% content_for :head do %>
+  <meta name="csrf-token" content="<%= form_authenticity_token %>">
+<% end %>

@@ -1,0 +1,361 @@
+<div class="space-y-6">
+  <!-- Page Title -->
+  <div class="flex items-center space-x-4">
+    <%= link_to admin_service_providers_path, class: "btn btn-ghost btn-sm" do %>
+      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+      </svg>
+      Back to Service providers
+    <% end %>
+    <h1 class="text-3xl font-bold">Create New Service provider</h1>
+  </div>
+
+  <!-- Form -->
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <%= form_with model: [:admin, @service_provider], local: true, class: "space-y-6" do |form| %>
+        <!-- Error Messages -->
+        <% if @service_provider.errors.any? %>
+          <div class="alert alert-error">
+            <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <div>
+              <h3 class="font-medium">Please fix the following errors:</h3>
+              <ul class="list-disc list-inside mt-2">
+                <% @service_provider.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- User -->
+        <div class="form-control">
+          <%= form.label :user_id, class: "label" do %>
+            <span class="label-text font-medium">User<% if field_required?(@service_provider, :user_id) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.number_field :user_id, {
+            placeholder: "Enter user...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@service_provider, :user_id) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:user_id].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:user_id].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Business name -->
+        <div class="form-control">
+          <%= form.label :business_name, class: "label" do %>
+            <span class="label-text font-medium">Business name<% if field_required?(@service_provider, :business_name) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_field :business_name, {
+            placeholder: "Enter business name...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@service_provider, :business_name) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:business_name].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:business_name].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Description -->
+        <div class="form-control">
+          <%= form.label :description, class: "label" do %>
+            <span class="label-text font-medium">Description<% if field_required?(@service_provider, :description) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_area :description, {
+            rows: 5,
+            placeholder: "Enter description...",
+            class: "textarea textarea-bordered w-full"
+          }.merge(field_required?(@service_provider, :description) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:description].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:description].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Phone -->
+        <div class="form-control">
+          <%= form.label :phone, class: "label" do %>
+            <span class="label-text font-medium">Phone<% if field_required?(@service_provider, :phone) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_field :phone, {
+            placeholder: "Enter phone...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@service_provider, :phone) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:phone].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:phone].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Address -->
+        <div class="form-control">
+          <%= form.label :address, class: "label" do %>
+            <span class="label-text font-medium">Address<% if field_required?(@service_provider, :address) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_area :address, {
+            rows: 5,
+            placeholder: "Enter address...",
+            class: "textarea textarea-bordered w-full"
+          }.merge(field_required?(@service_provider, :address) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:address].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:address].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- City -->
+        <div class="form-control">
+          <%= form.label :city, class: "label" do %>
+            <span class="label-text font-medium">City<% if field_required?(@service_provider, :city) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_field :city, {
+            placeholder: "Enter city...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@service_provider, :city) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:city].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:city].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- State -->
+        <div class="form-control">
+          <%= form.label :state, class: "label" do %>
+            <span class="label-text font-medium">State<% if field_required?(@service_provider, :state) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_field :state, {
+            placeholder: "Enter state...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@service_provider, :state) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:state].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:state].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Postal code -->
+        <div class="form-control">
+          <%= form.label :postal_code, class: "label" do %>
+            <span class="label-text font-medium">Postal code<% if field_required?(@service_provider, :postal_code) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_field :postal_code, {
+            placeholder: "Enter postal code...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@service_provider, :postal_code) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:postal_code].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:postal_code].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Country -->
+        <div class="form-control">
+          <%= form.label :country, class: "label" do %>
+            <span class="label-text font-medium">Country<% if field_required?(@service_provider, :country) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_field :country, {
+            placeholder: "Enter country...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@service_provider, :country) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:country].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:country].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Latitude -->
+        <div class="form-control">
+          <%= form.label :latitude, class: "label" do %>
+            <span class="label-text font-medium">Latitude<% if field_required?(@service_provider, :latitude) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.number_field :latitude, {
+            placeholder: "Enter latitude...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@service_provider, :latitude) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:latitude].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:latitude].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Longitude -->
+        <div class="form-control">
+          <%= form.label :longitude, class: "label" do %>
+            <span class="label-text font-medium">Longitude<% if field_required?(@service_provider, :longitude) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.number_field :longitude, {
+            placeholder: "Enter longitude...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@service_provider, :longitude) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:longitude].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:longitude].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Active -->
+        <div class="form-control">
+          <label class="label cursor-pointer justify-start">
+            <%= form.check_box :active, 
+                  class: "checkbox checkbox-primary mr-3" %>
+            <span class="label-text font-medium">Active</span>
+          </label>
+        </div>
+
+        <!-- Subscription type -->
+        <div class="form-control">
+          <%= form.label :subscription_type, class: "label" do %>
+            <span class="label-text font-medium">Subscription type<% if field_required?(@service_provider, :subscription_type) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_field :subscription_type, {
+            placeholder: "Enter subscription type...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@service_provider, :subscription_type) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:subscription_type].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:subscription_type].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Subscription expires at -->
+        <div class="form-control">
+          <%= form.label :subscription_expires_at, class: "label" do %>
+            <span class="label-text font-medium">Subscription expires at<% if field_required?(@service_provider, :subscription_expires_at) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.datetime_local_field :subscription_expires_at, {
+            placeholder: "Enter subscription expires at...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@service_provider, :subscription_expires_at) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:subscription_expires_at].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:subscription_expires_at].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Minimum charge -->
+        <div class="form-control">
+          <%= form.label :minimum_charge, class: "label" do %>
+            <span class="label-text font-medium">Minimum charge<% if field_required?(@service_provider, :minimum_charge) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.number_field :minimum_charge, {
+            placeholder: "Enter minimum charge...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@service_provider, :minimum_charge) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:minimum_charge].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:minimum_charge].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Rating -->
+        <div class="form-control">
+          <%= form.label :rating, class: "label" do %>
+            <span class="label-text font-medium">Rating<% if field_required?(@service_provider, :rating) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.number_field :rating, {
+            placeholder: "Enter rating...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@service_provider, :rating) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:rating].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:rating].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Total reviews -->
+        <div class="form-control">
+          <%= form.label :total_reviews, class: "label" do %>
+            <span class="label-text font-medium">Total reviews<% if field_required?(@service_provider, :total_reviews) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.number_field :total_reviews, {
+            placeholder: "Enter total reviews...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@service_provider, :total_reviews) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:total_reviews].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:total_reviews].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Profile image -->
+        <div class="form-control">
+          <%= form.label :profile_image, class: "label" do %>
+            <span class="label-text font-medium">Profile image<% if field_required?(@service_provider, :profile_image) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_field :profile_image, {
+            placeholder: "Enter profile image...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@service_provider, :profile_image) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:profile_image].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:profile_image].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Business hours -->
+        <div class="form-control">
+          <%= form.label :business_hours, class: "label" do %>
+            <span class="label-text font-medium">Business hours<% if field_required?(@service_provider, :business_hours) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_area :business_hours, {
+            rows: 5,
+            placeholder: "Enter business hours...",
+            class: "textarea textarea-bordered w-full"
+          }.merge(field_required?(@service_provider, :business_hours) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:business_hours].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:business_hours].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Specialties -->
+        <div class="form-control">
+          <%= form.label :specialties, class: "label" do %>
+            <span class="label-text font-medium">Specialties<% if field_required?(@service_provider, :specialties) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_area :specialties, {
+            rows: 5,
+            placeholder: "Enter specialties...",
+            class: "textarea textarea-bordered w-full"
+          }.merge(field_required?(@service_provider, :specialties) ? { required: true } : {}) %>
+          <% if @service_provider.errors[:specialties].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @service_provider.errors[:specialties].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex justify-end space-x-3">
+          <%= link_to admin_service_providers_path, class: "btn btn-ghost" do %>
+            Cancel
+          <% end %>
+          <%= form.submit "Create Service provider", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

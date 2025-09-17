@@ -1,0 +1,205 @@
+<div class="space-y-6">
+  <!-- Page Title and Actions -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-bold">Bookings Management</h1>
+      <p class="text-gray-600 mt-1">Manage and allocate customer bookings to service providers</p>
+    </div>
+    <div class="flex gap-2">
+      <%= link_to admin_bookings_path(allocation: 'pending'), class: "btn btn-warning" do %>
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        Pending Allocation (<%= @stats[:pending_allocation] %>)
+      <% end %>
+      <%= link_to new_admin_booking_path, class: "btn btn-primary" do %>
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+        </svg>
+        New Booking
+      <% end %>
+    </div>
+  </div>
+  
+  <!-- Statistics Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <div class="stat bg-gradient-to-r from-red-50 to-red-100 rounded-lg">
+      <div class="stat-title text-red-600">Pending Allocation</div>
+      <div class="stat-value text-red-700"><%= @stats[:pending_allocation] %></div>
+    </div>
+    <div class="stat bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg">
+      <div class="stat-title text-blue-600">Today</div>
+      <div class="stat-value text-blue-700"><%= @stats[:total_today] %></div>
+    </div>
+    <div class="stat bg-gradient-to-r from-green-50 to-green-100 rounded-lg">
+      <div class="stat-title text-green-600">This Month</div>
+      <div class="stat-value text-green-700"><%= @stats[:total_this_month] %></div>
+    </div>
+    <div class="stat bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg">
+      <div class="stat-title text-orange-600">Cancelled</div>
+      <div class="stat-value text-orange-700"><%= @stats[:cancelled] %></div>
+    </div>
+  </div>
+  
+  <!-- Filters -->
+  <div class="card bg-base-100 shadow">
+    <div class="card-body py-4">
+      <%= form_with url: admin_bookings_path, method: :get, local: true, class: "flex flex-wrap gap-4 items-end" do |form| %>
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Status</span>
+          </label>
+          <%= form.select :status, options_for_select([['All Statuses', '']] + Booking::STATUSES.map { |status| [status.humanize, status] }, params[:status]), {}, { class: "select select-bordered select-sm" } %>
+        </div>
+        
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Allocation</span>
+          </label>
+          <%= form.select :allocation, options_for_select([['All Bookings', ''], ['Pending Allocation', 'pending'], ['Already Allocated', 'allocated']], params[:allocation]), {}, { class: "select select-bordered select-sm" } %>
+        </div>
+        
+        <div class="flex gap-2">
+          <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+          <%= link_to "Clear", admin_bookings_path, class: "btn btn-outline btn-sm" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Bookings Table -->
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body p-0">
+      <% if @bookings.any? %>
+        <div class="overflow-x-auto">
+          <table class="table table-zebra w-full">
+            <thead>
+              <tr>
+                <th>Booking Ref</th>
+                <th>Customer</th>
+                <th>Service</th>
+                <th>Provider</th>
+                <th>Status</th>
+                <th>Scheduled</th>
+                <th>Amount</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @bookings.each do |booking| %>
+                <tr class="<%= 'bg-red-50' if booking.allocation_pending? %>">
+                  <td class="font-mono text-sm">
+                    <%= link_to booking.booking_reference, admin_booking_path(booking), class: "link link-primary font-semibold" %>
+                    <% if booking.allocation_pending? %>
+                      <span class="badge badge-error badge-xs ml-1">Pending</span>
+                    <% end %>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <div class="avatar placeholder">
+                        <div class="bg-neutral-focus text-neutral-content rounded-full w-8">
+                          <span class="text-xs"><%= booking.user.name.first %></span>
+                        </div>
+                      </div>
+                      <div>
+                        <div class="font-semibold"><%= booking.user.name %></div>
+                        <div class="text-xs text-gray-500"><%= booking.whatsapp_phone %></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <% if booking.service %>
+                      <div class="font-medium"><%= booking.service.name %></div>
+                      <div class="text-xs text-gray-500">
+                        <span class="badge badge-outline badge-xs"><%= booking.service.category.humanize %></span>
+                      </div>
+                    <% else %>
+                      <span class="text-gray-400">No service specified</span>
+                    <% end %>
+                  </td>
+                  <td>
+                    <% if booking.service_provider %>
+                      <div class="font-medium"><%= booking.service_provider.business_name %></div>
+                      <div class="text-xs text-gray-500"><%= booking.service_provider.city %></div>
+                    <% else %>
+                      <span class="text-red-500 font-medium">Not Allocated</span>
+                    <% end %>
+                  </td>
+                  <td>
+                    <span class="badge <%= 
+                      case booking.status
+                      when 'pending_allocation'
+                        'badge-error'
+                      when 'allocated', 'confirmed'
+                        'badge-warning'
+                      when 'completed'
+                        'badge-success'
+                      when 'cancelled'
+                        'badge-error badge-outline'
+                      else
+                        'badge-ghost'
+                      end
+                    %>">
+                      <%= booking.status.humanize %>
+                    </span>
+                  </td>
+                  <td class="text-sm">
+                    <%= booking.scheduled_at&.strftime("%m/%d/%Y") %><br>
+                    <span class="text-xs text-gray-500"><%= booking.scheduled_at&.strftime("%I:%M %p") %></span>
+                  </td>
+                  <td class="font-semibold">$<%= booking.total_amount %></td>
+                  <td class="text-center">
+                    <div class="dropdown dropdown-end">
+                      <div tabindex="0" role="button" class="btn btn-sm btn-ghost">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                        </svg>
+                      </div>
+                      <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52">
+                        <li><%= link_to "View Details", admin_booking_path(booking) %></li>
+                        <% if booking.allocation_pending? %>
+                          <li><%= link_to "Allocate Now", allocate_admin_booking_path(booking), class: "text-primary" %></li>
+                        <% end %>
+                        <li><%= link_to "Edit", edit_admin_booking_path(booking) %></li>
+                        <div class="divider my-1"></div>
+                        <li>
+                          <%= link_to admin_booking_path(booking), method: :delete,
+                              data: { confirm: "Are you sure?" }, class: "text-error" do %>
+                            Delete Booking
+                          <% end %>
+                        </li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="text-center py-12">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          <h3 class="mt-2 text-sm font-medium text-gray-900">No bookings</h3>
+          <p class="mt-1 text-sm text-gray-500">Get started by creating a new booking.</p>
+          <div class="mt-6">
+            <%= link_to new_admin_booking_path, class: "btn btn-primary" do %>
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+              </svg>
+              New Booking
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <% if @bookings.respond_to?(:current_page) %>
+    <div class="flex justify-center">
+      <%= paginate @bookings %>
+    </div>
+  <% end %>
+</div>

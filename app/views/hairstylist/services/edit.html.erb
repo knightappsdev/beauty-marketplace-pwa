@@ -1,0 +1,350 @@
+<% content_for :title, "Edit #{@service.name} - #{@service_provider.business_name}" %>
+
+<div class="min-h-screen bg-gray-50">
+  <!-- Header Section -->
+  <div class="bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900 mb-2">Edit Service</h1>
+          <p class="text-gray-600">
+            Update "<%= @service.name %>" details and pricing
+          </p>
+        </div>
+        
+        <div class="flex gap-3 mt-4 sm:mt-0">
+          <%= link_to hairstylist_services_path, class: "btn btn-outline btn-sm" do %>
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+            Back to Services
+          <% end %>
+          
+          <%= link_to hairstylist_service_path(@service), class: "btn btn-ghost btn-sm" do %>
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+            </svg>
+            View Service
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="card bg-white shadow">
+      <div class="card-body">
+        <%= form_with model: [@service_provider, @service], url: hairstylist_service_path(@service), method: :patch, local: true do |form| %>
+          <% if @service.errors.any? %>
+            <div class="alert alert-error mb-6">
+              <div>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+                <div>
+                  <h3 class="font-bold">Please fix the following errors:</h3>
+                  <ul class="mt-2 list-disc list-inside">
+                    <% @service.errors.full_messages.each do |message| %>
+                      <li><%= message %></li>
+                    <% end %>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          <% end %>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Basic Information -->
+            <div class="space-y-6">
+              <h3 class="text-lg font-semibold text-gray-900 mb-4">Basic Information</h3>
+              
+              <div class="form-control">
+                <%= form.label :name, "Service Name", class: "label" %>
+                <%= form.text_field :name, 
+                                   placeholder: "e.g., Professional Hair Cut", 
+                                   class: "input input-bordered #{'input-error' if @service.errors[:name].any?}" %>
+                <% if @service.errors[:name].any? %>
+                  <div class="label">
+                    <span class="label-text-alt text-error"><%= @service.errors[:name].first %></span>
+                  </div>
+                <% end %>
+              </div>
+
+              <div class="form-control">
+                <%= form.label :category, "Category", class: "label" %>
+                <%= form.select :category, 
+                               options_for_select(@categories, @service.category), 
+                               { prompt: "Select a category" },
+                               { class: "select select-bordered #{'select-error' if @service.errors[:category].any?}" } %>
+                <% if @service.errors[:category].any? %>
+                  <div class="label">
+                    <span class="label-text-alt text-error"><%= @service.errors[:category].first %></span>
+                  </div>
+                <% end %>
+              </div>
+
+              <div class="form-control">
+                <%= form.label :description, "Description", class: "label" %>
+                <%= form.text_area :description, 
+                                  placeholder: "Describe what this service includes, techniques used, etc.", 
+                                  rows: 4,
+                                  class: "textarea textarea-bordered #{'textarea-error' if @service.errors[:description].any?}" %>
+                <% if @service.errors[:description].any? %>
+                  <div class="label">
+                    <span class="label-text-alt text-error"><%= @service.errors[:description].first %></span>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+
+            <!-- Pricing & Duration -->
+            <div class="space-y-6">
+              <h3 class="text-lg font-semibold text-gray-900 mb-4">Pricing & Duration</h3>
+              
+              <div class="form-control">
+                <%= form.label :price, "Price ($)", class: "label" %>
+                <div class="input-group">
+                  <span class="input-group-text">$</span>
+                  <%= form.number_field :price, 
+                                       placeholder: "0.00", 
+                                       step: 0.01,
+                                       min: 0,
+                                       class: "input input-bordered flex-1 #{'input-error' if @service.errors[:price].any?}" %>
+                </div>
+                <% if @service.errors[:price].any? %>
+                  <div class="label">
+                    <span class="label-text-alt text-error"><%= @service.errors[:price].first %></span>
+                  </div>
+                <% end %>
+              </div>
+
+              <div class="form-control">
+                <%= form.label :duration, "Duration (minutes)", class: "label" %>
+                <%= form.number_field :duration, 
+                                     placeholder: "60", 
+                                     min: 15,
+                                     step: 15,
+                                     class: "input input-bordered #{'input-error' if @service.errors[:duration].any?}" %>
+                <div class="label">
+                  <span class="label-text-alt">Recommended: 15-minute increments (e.g., 30, 45, 60, 90)</span>
+                </div>
+                <% if @service.errors[:duration].any? %>
+                  <div class="label">
+                    <span class="label-text-alt text-error"><%= @service.errors[:duration].first %></span>
+                  </div>
+                <% end %>
+              </div>
+
+              <div class="form-control">
+                <label class="label cursor-pointer justify-start gap-3">
+                  <%= form.check_box :active, class: "checkbox checkbox-primary" %>
+                  <span class="label-text">
+                    <span class="font-semibold">Service is available for booking</span>
+                    <div class="text-sm text-gray-500">Uncheck to temporarily disable this service</div>
+                  </span>
+                </label>
+              </div>
+
+              <!-- Service Statistics (Read-only) -->
+              <div class="bg-base-200 rounded-lg p-4">
+                <h4 class="font-semibold text-gray-900 mb-3">Service Performance</h4>
+                <div class="grid grid-cols-2 gap-4 text-center">
+                  <div>
+                    <div class="text-lg font-bold text-primary"><%= @service.bookings.count %></div>
+                    <div class="text-sm text-gray-500">Total Bookings</div>
+                  </div>
+                  <div>
+                    <div class="text-lg font-bold text-success">
+                      $<%= @service.bookings.completed.sum { |b| @service.price } %>
+                    </div>
+                    <div class="text-sm text-gray-500">Total Revenue</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider my-8"></div>
+
+          <!-- Additional Information (Optional) -->
+          <div class="space-y-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Additional Information (Optional)</h3>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="form-control">
+                <%= form.label :special_equipment, "Special Equipment Required", class: "label" %>
+                <%= form.text_area :special_equipment, 
+                                  placeholder: "Any special tools or equipment needed for this service", 
+                                  rows: 3,
+                                  class: "textarea textarea-bordered" %>
+                <div class="label">
+                  <span class="label-text-alt">Help customers understand what equipment you'll use</span>
+                </div>
+              </div>
+
+              <div class="form-control">
+                <%= form.label :preparation_notes, "Preparation Instructions", class: "label" %>
+                <%= form.text_area :preparation_notes, 
+                                  placeholder: "What should customers do to prepare for this service?", 
+                                  rows: 3,
+                                  class: "textarea textarea-bordered" %>
+                <div class="label">
+                  <span class="label-text-alt">e.g., 'Come with clean, dry hair' or 'Remove nail polish'</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-control">
+              <%= form.label :aftercare_instructions, "Aftercare Instructions", class: "label" %>
+              <%= form.text_area :aftercare_instructions, 
+                                placeholder: "Post-service care instructions for customers", 
+                                rows: 4,
+                                class: "textarea textarea-bordered" %>
+              <div class="label">
+                <span class="label-text-alt">Instructions for maintaining the results after the service</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="card-actions justify-end mt-8 pt-6 border-t border-gray-200">
+            <%= link_to "Cancel", hairstylist_services_path, class: "btn btn-outline" %>
+            <%= form.submit "Update Service", class: "btn btn-primary" %>
+            
+            <% if @service.active? %>
+              <%= button_to "Deactivate Service", hairstylist_service_path(@service), 
+                            method: :delete, 
+                            class: "btn btn-warning",
+                            confirm: "Are you sure? This will make the service unavailable for new bookings." %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Service History -->
+    <% if @service.bookings.any? %>
+      <div class="card bg-white shadow mt-6">
+        <div class="card-body">
+          <h3 class="card-title text-lg mb-4">Recent Bookings for This Service</h3>
+          
+          <div class="space-y-3">
+            <% @service.bookings.includes(:user).order(created_at: :desc).limit(5).each do |booking| %>
+              <div class="flex items-center justify-between p-3 bg-base-100 rounded-lg">
+                <div>
+                  <div class="font-semibold"><%= booking.customer_name %></div>
+                  <div class="text-sm text-gray-500">
+                    <%= booking.preferred_date.strftime("%B %d, %Y") %> at <%= booking.preferred_time %>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="badge <%= booking.status == 'completed' ? 'badge-success' : booking.status == 'cancelled' ? 'badge-error' : 'badge-warning' %>">
+                    <%= booking.status.humanize %>
+                  </div>
+                  <div class="text-sm font-semibold">$<%= @service.price %></div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+          
+          <% if @service.bookings.count > 5 %>
+            <div class="text-center mt-4">
+              <%= link_to "View All Bookings for This Service", hairstylist_bookings_path(service_id: @service.id), class: "btn btn-outline btn-sm" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Help Card -->
+    <div class="card bg-base-200 shadow mt-6">
+      <div class="card-body">
+        <h3 class="card-title text-lg">💡 Service Optimization Tips</h3>
+        <ul class="list-disc list-inside space-y-2 text-gray-700">
+          <li><strong>Monitor performance:</strong> Check booking frequency and customer feedback regularly</li>
+          <li><strong>Adjust pricing:</strong> Update prices based on demand, experience, and market rates</li>
+          <li><strong>Seasonal updates:</strong> Consider seasonal trends and special occasion services</li>
+          <li><strong>Bundle services:</strong> Combine related services for better value propositions</li>
+          <li><strong>Update descriptions:</strong> Refresh descriptions based on customer questions and feedback</li>
+        </ul>
+        
+        <div class="card-actions justify-end mt-4">
+          <a href="https://wa.me/447756183484?text=Hi! I need help optimizing my service '<%= @service.name %>' on the Beauty Marketplace platform." 
+             target="_blank" 
+             class="btn btn-sm btn-success">
+            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.568-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"></path>
+            </svg>
+            Get Optimization Help
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // PWA-like form enhancements for editing
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const priceField = document.querySelector('input[name="service[price]"]');
+    
+    // Track changes for unsaved changes warning
+    let formChanged = false;
+    const originalFormData = new FormData(form);
+    
+    form.addEventListener('input', function() {
+      formChanged = true;
+    });
+
+    // Auto-format price field
+    if (priceField) {
+      priceField.addEventListener('blur', function() {
+        const value = parseFloat(this.value);
+        if (!isNaN(value)) {
+          this.value = value.toFixed(2);
+        }
+      });
+    }
+
+    // Warn about unsaved changes
+    window.addEventListener('beforeunload', function(e) {
+      if (formChanged) {
+        e.preventDefault();
+        e.returnValue = '';
+        return 'You have unsaved changes. Are you sure you want to leave?';
+      }
+    });
+
+    // Clear warning on form submit
+    form.addEventListener('submit', function() {
+      formChanged = false;
+    });
+
+    // Auto-save draft functionality
+    let autoSaveTimer;
+    form.addEventListener('input', function() {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        const formData = new FormData(form);
+        const draftData = {};
+        for (let [key, value] of formData.entries()) {
+          draftData[key] = value;
+        }
+        localStorage.setItem(`serviceEditDraft_${form.action}`, JSON.stringify(draftData));
+      }, 2000); // Auto-save after 2 seconds of no changes
+    });
+
+    // Form validation feedback
+    const inputs = form.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+      input.addEventListener('blur', function() {
+        if (this.checkValidity()) {
+          this.classList.remove('input-error', 'select-error', 'textarea-error');
+          this.classList.add('input-success', 'select-success', 'textarea-success');
+        }
+      });
+    });
+  });
+</script>

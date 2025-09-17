@@ -1,0 +1,182 @@
+<div class="space-y-6">
+  <!-- Page Title and Actions -->
+  <div class="flex items-center justify-between">
+    <div class="flex items-center space-x-4">
+      <%= link_to admin_service_providers_path, class: "btn btn-ghost btn-sm" do %>
+        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        Back to Service providers
+      <% end %>
+      <h1 class="text-3xl font-bold">Service provider Details</h1>
+    </div>
+
+    <div class="flex space-x-3">
+      <%= link_to edit_admin_service_provider_path(@service_provider.id), class: "btn btn-primary" do %>
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+        </svg>
+        Edit Service provider
+      <% end %>
+      <%= link_to admin_service_provider_path(@service_provider.id), method: :delete,
+          data: { confirm: "Are you sure you want to delete this service_provider?" },
+          class: "btn btn-error" do %>
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+        </svg>
+        Delete Service provider
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Service provider Content -->
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <div class="space-y-6">
+        <!-- User -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">User</label>
+          <p class="text-lg text-gray-900"><%= @service_provider.user_id %></p>
+        </div>
+
+        <!-- Business name -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Business name</label>
+          <p class="text-lg text-gray-900"><%= @service_provider.business_name %></p>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+          <div class="prose max-w-none">
+            <%= simple_format(@service_provider.description) %>
+          </div>
+        </div>
+
+        <!-- Phone -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+          <p class="text-lg text-gray-900"><%= @service_provider.phone %></p>
+        </div>
+
+        <!-- Address -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+          <div class="prose max-w-none">
+            <%= simple_format(@service_provider.address) %>
+          </div>
+        </div>
+
+        <!-- City -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">City</label>
+          <p class="text-lg text-gray-900"><%= @service_provider.city %></p>
+        </div>
+
+        <!-- State -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">State</label>
+          <p class="text-lg text-gray-900"><%= @service_provider.state %></p>
+        </div>
+
+        <!-- Postal code -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Postal code</label>
+          <p class="text-lg text-gray-900"><%= @service_provider.postal_code %></p>
+        </div>
+
+        <!-- Country -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Country</label>
+          <p class="text-lg text-gray-900"><%= @service_provider.country %></p>
+        </div>
+
+        <!-- Latitude -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Latitude</label>
+          <p class="text-lg text-gray-900"><%= @service_provider.latitude %></p>
+        </div>
+
+        <!-- Longitude -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Longitude</label>
+          <p class="text-lg text-gray-900"><%= @service_provider.longitude %></p>
+        </div>
+
+        <!-- Active -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Active</label>
+          <span class="badge <%= @service_provider.active ? 'badge-success' : 'badge-error' %>">
+            <%= @service_provider.active ? 'Yes' : 'No' %>
+          </span>
+        </div>
+
+        <!-- Subscription type -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Subscription type</label>
+          <p class="text-lg text-gray-900"><%= @service_provider.subscription_type %></p>
+        </div>
+
+        <!-- Subscription expires at -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Subscription expires at</label>
+          <p class="text-lg text-gray-900"><%= @service_provider.subscription_expires_at&.strftime('%Y-%m-%d %H:%M') %></p>
+        </div>
+
+        <!-- Minimum charge -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Minimum charge</label>
+          <p class="text-lg text-gray-900"><%= @service_provider.minimum_charge %></p>
+        </div>
+
+        <!-- Rating -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Rating</label>
+          <p class="text-lg text-gray-900"><%= @service_provider.rating %></p>
+        </div>
+
+        <!-- Total reviews -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Total reviews</label>
+          <p class="text-lg text-gray-900"><%= @service_provider.total_reviews %></p>
+        </div>
+
+        <!-- Profile image -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Profile image</label>
+          <p class="text-lg text-gray-900"><%= @service_provider.profile_image %></p>
+        </div>
+
+        <!-- Business hours -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Business hours</label>
+          <div class="prose max-w-none">
+            <%= simple_format(@service_provider.business_hours) %>
+          </div>
+        </div>
+
+        <!-- Specialties -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Specialties</label>
+          <div class="prose max-w-none">
+            <%= simple_format(@service_provider.specialties) %>
+          </div>
+        </div>
+
+        <!-- Metadata -->
+        <div class="border-t pt-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Created At</label>
+              <p class="text-sm text-gray-900"><%= @service_provider.created_at.strftime("%B %d, %Y at %H:%M") %></p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Last Updated</label>
+              <p class="text-sm text-gray-900"><%= @service_provider.updated_at.strftime("%B %d, %Y at %H:%M") %></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

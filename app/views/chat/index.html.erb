@@ -1,0 +1,186 @@
+<% content_for :title, "Chat Messages" %>
+
+<div class="container mx-auto px-4 py-6 max-w-6xl">
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">Chat Messages</h1>
+    <p class="text-gray-600">Communicate with your customers or hairstylists</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Chat List -->
+    <div class="lg:col-span-1">
+      <div class="card bg-base-100 shadow-lg">
+        <div class="card-body">
+          <h2 class="card-title mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+            </svg>
+            Active Chats
+          </h2>
+
+          <div class="space-y-3 max-h-96 overflow-y-auto">
+            <% @active_chats.each do |booking| %>
+              <div class="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition-colors">
+                <%= link_to chat_path(booking), class: "block" do %>
+                  <div class="flex justify-between items-start mb-2">
+                    <div>
+                      <h3 class="font-semibold text-sm"><%= booking.booking_reference %></h3>
+                      <p class="text-xs text-gray-600">
+                        <% if current_user.is_a?(User) %>
+                          with <%= booking.service_provider.business_name %>
+                        <% elsif current_user.is_a?(ServiceProvider) %>
+                          with <%= booking.user.name %>
+                        <% else %>
+                          <%= booking.user.name %> ↔ <%= booking.service_provider.business_name %>
+                        <% end %>
+                      </p>
+                    </div>
+                    <div class="flex flex-col items-end">
+                      <% unread_count = booking.chat_messages.unread.count %>
+                      <% if unread_count > 0 %>
+                        <span class="badge badge-primary badge-sm"><%= unread_count %></span>
+                      <% end %>
+                      <% if booking.chat_messages.flagged.any? %>
+                        <span class="badge badge-warning badge-xs mt-1">Flagged</span>
+                      <% end %>
+                    </div>
+                  </div>
+                  
+                  <div class="text-xs text-gray-500">
+                    <strong><%= booking.service.name %></strong>
+                    <% if booking.chat_messages.any? %>
+                      • Last message: <%= time_ago_in_words(booking.chat_messages.maximum(:created_at)) %> ago
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+
+            <% if @active_chats.empty? %>
+              <div class="text-center py-8 text-gray-500">
+                <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                </svg>
+                <p>No active chats</p>
+                <p class="text-sm">Start a booking to begin chatting</p>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Welcome / Instructions -->
+    <div class="lg:col-span-2">
+      <div class="card bg-gradient-to-br from-primary to-secondary text-primary-content shadow-lg">
+        <div class="card-body text-center">
+          <svg class="w-16 h-16 mx-auto mb-4 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="17 8h1a4 4 0 010 8h-1m-3-4v4a4 4 0 01-8 0V8a4 4 0 018 0v1z"/>
+          </svg>
+          <h2 class="text-2xl font-bold mb-3">Real-Time Chat System</h2>
+          <p class="mb-4 opacity-90">
+            Communicate instantly with your <%= current_user.is_a?(User) ? 'hairstylists' : 'customers' %> 
+            through our secure messaging platform.
+          </p>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+            <div class="bg-white bg-opacity-20 rounded-lg p-4">
+              <svg class="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+              <h3 class="font-semibold">Instant Delivery</h3>
+              <p class="text-sm opacity-80">Messages are delivered in real-time</p>
+            </div>
+            
+            <div class="bg-white bg-opacity-20 rounded-lg p-4">
+              <svg class="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+              <h3 class="font-semibold">Secure & Private</h3>
+              <p class="text-sm opacity-80">All conversations are encrypted</p>
+            </div>
+            
+            <div class="bg-white bg-opacity-20 rounded-lg p-4">
+              <svg class="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="15 17h5l-5 5v-5zM4 12v6a1 1 0 001 1h5M4 12V6a1 1 0 011-1h5m0 0V3.5a.5.5 0 01.5-.5h3a.5.5 0 01.5.5V5M9 5h6"/>
+              </svg>
+              <h3 class="font-semibold">File Sharing</h3>
+              <p class="text-sm opacity-80">Share images and documents</p>
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <p class="text-sm opacity-80">
+              Select a chat from the list to start messaging, or 
+              <%= link_to "create a new booking", service_providers_path, class: "link link-accent font-semibold" %> 
+              to begin a conversation.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Guidelines -->
+      <div class="card bg-base-100 shadow-lg mt-6">
+        <div class="card-body">
+          <h3 class="card-title text-lg mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Chat Guidelines
+          </h3>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <h4 class="font-semibold text-green-600 mb-2">✓ Do:</h4>
+              <ul class="text-sm space-y-1 text-gray-600">
+                <li>• Be respectful and professional</li>
+                <li>• Share relevant booking details</li>
+                <li>• Ask questions about services</li>
+                <li>• Confirm appointment times</li>
+              </ul>
+            </div>
+            
+            <div>
+              <h4 class="font-semibold text-red-600 mb-2">✗ Don't:</h4>
+              <ul class="text-sm space-y-1 text-gray-600">
+                <li>• Share personal contact information</li>
+                <li>• Use inappropriate language</li>
+                <li>• Make payments outside the platform</li>
+                <li>• Spam or send excessive messages</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <p class="text-sm text-yellow-800">
+              <strong>Note:</strong> All conversations may be monitored for quality assurance and safety purposes.
+              Our admin team is available to help resolve any issues.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .flagged-message {
+    border-left: 4px solid #f59e0b;
+    background-color: #fffbeb;
+  }
+  
+  .connection-status {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1000;
+  }
+  
+  .connection-status.connected {
+    @apply bg-green-500 text-white px-3 py-1 rounded-full text-xs;
+  }
+  
+  .connection-status.disconnected {
+    @apply bg-red-500 text-white px-3 py-1 rounded-full text-xs animate-pulse;
+  }
+</style>

@@ -1,0 +1,262 @@
+<div class="space-y-6">
+  <!-- Page Title -->
+  <div class="flex items-center space-x-4">
+    <%= link_to admin_booking_path(@booking.id), class: "btn btn-ghost btn-sm" do %>
+      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+      </svg>
+      Back to Booking
+    <% end %>
+    <h1 class="text-3xl font-bold">Edit Booking</h1>
+  </div>
+
+  <!-- Form -->
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <%= form_with model: [:admin, @booking], local: true, class: "space-y-6" do |form| %>
+        <!-- Error Messages -->
+        <% if @booking.errors.any? %>
+          <div class="alert alert-error">
+            <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <div>
+              <h3 class="font-medium">Please fix the following errors:</h3>
+              <ul class="list-disc list-inside mt-2">
+                <% @booking.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- User -->
+        <div class="form-control">
+          <%= form.label :user_id, class: "label" do %>
+            <span class="label-text font-medium">User<% if field_required?(@booking, :user_id) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.number_field :user_id, {
+            placeholder: "Enter user...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@booking, :user_id) ? { required: true } : {}) %>
+          <% if @booking.errors[:user_id].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @booking.errors[:user_id].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Service provider -->
+        <div class="form-control">
+          <%= form.label :service_provider_id, class: "label" do %>
+            <span class="label-text font-medium">Service provider<% if field_required?(@booking, :service_provider_id) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.number_field :service_provider_id, {
+            placeholder: "Enter service provider...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@booking, :service_provider_id) ? { required: true } : {}) %>
+          <% if @booking.errors[:service_provider_id].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @booking.errors[:service_provider_id].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Service -->
+        <div class="form-control">
+          <%= form.label :service_id, class: "label" do %>
+            <span class="label-text font-medium">Service<% if field_required?(@booking, :service_id) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.number_field :service_id, {
+            placeholder: "Enter service...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@booking, :service_id) ? { required: true } : {}) %>
+          <% if @booking.errors[:service_id].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @booking.errors[:service_id].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Status -->
+        <div class="form-control">
+          <%= form.label :status, class: "label" do %>
+            <span class="label-text font-medium">Status<% if field_required?(@booking, :status) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_field :status, {
+            placeholder: "Enter status...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@booking, :status) ? { required: true } : {}) %>
+          <% if @booking.errors[:status].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @booking.errors[:status].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Scheduled at -->
+        <div class="form-control">
+          <%= form.label :scheduled_at, class: "label" do %>
+            <span class="label-text font-medium">Scheduled at<% if field_required?(@booking, :scheduled_at) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.datetime_local_field :scheduled_at, {
+            placeholder: "Enter scheduled at...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@booking, :scheduled_at) ? { required: true } : {}) %>
+          <% if @booking.errors[:scheduled_at].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @booking.errors[:scheduled_at].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Whatsapp phone -->
+        <div class="form-control">
+          <%= form.label :whatsapp_phone, class: "label" do %>
+            <span class="label-text font-medium">Whatsapp phone<% if field_required?(@booking, :whatsapp_phone) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_field :whatsapp_phone, {
+            placeholder: "Enter whatsapp phone...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@booking, :whatsapp_phone) ? { required: true } : {}) %>
+          <% if @booking.errors[:whatsapp_phone].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @booking.errors[:whatsapp_phone].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Customer notes -->
+        <div class="form-control">
+          <%= form.label :customer_notes, class: "label" do %>
+            <span class="label-text font-medium">Customer notes<% if field_required?(@booking, :customer_notes) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_area :customer_notes, {
+            rows: 5,
+            placeholder: "Enter customer notes...",
+            class: "textarea textarea-bordered w-full"
+          }.merge(field_required?(@booking, :customer_notes) ? { required: true } : {}) %>
+          <% if @booking.errors[:customer_notes].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @booking.errors[:customer_notes].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Provider notes -->
+        <div class="form-control">
+          <%= form.label :provider_notes, class: "label" do %>
+            <span class="label-text font-medium">Provider notes<% if field_required?(@booking, :provider_notes) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_area :provider_notes, {
+            rows: 5,
+            placeholder: "Enter provider notes...",
+            class: "textarea textarea-bordered w-full"
+          }.merge(field_required?(@booking, :provider_notes) ? { required: true } : {}) %>
+          <% if @booking.errors[:provider_notes].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @booking.errors[:provider_notes].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Total amount -->
+        <div class="form-control">
+          <%= form.label :total_amount, class: "label" do %>
+            <span class="label-text font-medium">Total amount<% if field_required?(@booking, :total_amount) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.number_field :total_amount, {
+            placeholder: "Enter total amount...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@booking, :total_amount) ? { required: true } : {}) %>
+          <% if @booking.errors[:total_amount].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @booking.errors[:total_amount].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Allocated by admin -->
+        <div class="form-control">
+          <label class="label cursor-pointer justify-start">
+            <%= form.check_box :allocated_by_admin,
+                  class: "checkbox checkbox-primary mr-3" %>
+            <span class="label-text font-medium">Allocated by admin</span>
+          </label>
+        </div>
+
+        <!-- Admin notes -->
+        <div class="form-control">
+          <%= form.label :admin_notes, class: "label" do %>
+            <span class="label-text font-medium">Admin notes<% if field_required?(@booking, :admin_notes) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_area :admin_notes, {
+            rows: 5,
+            placeholder: "Enter admin notes...",
+            class: "textarea textarea-bordered w-full"
+          }.merge(field_required?(@booking, :admin_notes) ? { required: true } : {}) %>
+          <% if @booking.errors[:admin_notes].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @booking.errors[:admin_notes].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Created via -->
+        <div class="form-control">
+          <%= form.label :created_via, class: "label" do %>
+            <span class="label-text font-medium">Created via<% if field_required?(@booking, :created_via) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_field :created_via, {
+            placeholder: "Enter created via...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@booking, :created_via) ? { required: true } : {}) %>
+          <% if @booking.errors[:created_via].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @booking.errors[:created_via].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Booking reference -->
+        <div class="form-control">
+          <%= form.label :booking_reference, class: "label" do %>
+            <span class="label-text font-medium">Booking reference<% if field_required?(@booking, :booking_reference) %> <span class="text-red-500">*</span><% end %></span>
+          <% end %>
+          <%= form.text_field :booking_reference, {
+            placeholder: "Enter booking reference...",
+            class: "input input-bordered w-full"
+          }.merge(field_required?(@booking, :booking_reference) ? { required: true } : {}) %>
+          <% if @booking.errors[:booking_reference].any? %>
+            <label class="label">
+              <span class="label-text-alt text-red-500"><%= @booking.errors[:booking_reference].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <!-- Metadata -->
+        <div class="border-t pt-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Created At</label>
+              <p class="text-sm text-gray-900"><%= @booking.created_at.strftime("%B %d, %Y at %H:%M") %></p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Last Updated</label>
+              <p class="text-sm text-gray-900"><%= @booking.updated_at.strftime("%B %d, %Y at %H:%M") %></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex justify-end space-x-3">
+          <%= link_to admin_booking_path(@booking.id), class: "btn btn-ghost" do %>
+            Cancel
+          <% end %>
+          <%= form.submit "Update Booking", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

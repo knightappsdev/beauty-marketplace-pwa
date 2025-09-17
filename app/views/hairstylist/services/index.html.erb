@@ -1,0 +1,322 @@
+<% content_for :title, "Services - #{@service_provider.business_name}" %>
+
+<div class="min-h-screen bg-gray-50">
+  <!-- Header Section -->
+  <div class="bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900 mb-2">Service Management</h1>
+          <p class="text-gray-600">
+            Manage your services and pricing to attract customers
+          </p>
+        </div>
+        
+        <div class="flex gap-3 mt-4 sm:mt-0">
+          <%= link_to hairstylist_root_path, class: "btn btn-outline btn-sm" do %>
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+            Back to Dashboard
+          <% end %>
+          
+          <%= link_to new_hairstylist_service_path, class: "btn btn-primary btn-sm" do %>
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+            </svg>
+            Add Service
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="stats shadow bg-white">
+        <div class="stat">
+          <div class="stat-title">Total Services</div>
+          <div class="stat-value text-primary"><%= @service_stats[:total] %></div>
+          <div class="stat-desc">All services</div>
+        </div>
+      </div>
+
+      <div class="stats shadow bg-white">
+        <div class="stat">
+          <div class="stat-title">Active Services</div>
+          <div class="stat-value text-success"><%= @service_stats[:active] %></div>
+          <div class="stat-desc">Currently available</div>
+        </div>
+      </div>
+
+      <div class="stats shadow bg-white">
+        <div class="stat">
+          <div class="stat-title">Inactive</div>
+          <div class="stat-value text-warning"><%= @service_stats[:inactive] %></div>
+          <div class="stat-desc">Temporarily disabled</div>
+        </div>
+      </div>
+
+      <div class="stats shadow bg-white">
+        <div class="stat">
+          <div class="stat-title">Categories</div>
+          <div class="stat-value text-info"><%= @service_stats[:categories] %></div>
+          <div class="stat-desc">Service types</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card bg-white shadow mb-6">
+      <div class="card-body">
+        <h2 class="card-title mb-4">Filter Services</h2>
+        <%= form_with url: hairstylist_services_path, method: :get, local: true, class: "flex flex-wrap gap-4" do |form| %>
+          <div class="form-control">
+            <%= form.select :category, 
+                           options_for_select([
+                             ['All Categories', ''],
+                             ['Hair Cut', 'hair_cut'],
+                             ['Hair Color', 'hair_color'],
+                             ['Hair Styling', 'hair_styling'],
+                             ['Hair Treatment', 'hair_treatment'],
+                             ['Manicure', 'manicure'],
+                             ['Pedicure', 'pedicure'],
+                             ['Facial', 'facial'],
+                             ['Makeup', 'makeup'],
+                             ['Eyebrow', 'eyebrow'],
+                             ['Eyelashes', 'eyelashes'],
+                             ['Massage', 'massage'],
+                             ['Other', 'other']
+                           ], params[:category]), 
+                           {}, 
+                           { class: "select select-bordered", onchange: "this.form.submit();" } %>
+          </div>
+          
+          <div class="form-control">
+            <%= form.select :status, 
+                           options_for_select([
+                             ['All Services', 'all'],
+                             ['Active Only', 'active'],
+                             ['Inactive Only', 'inactive']
+                           ], params[:status] || 'all'), 
+                           {}, 
+                           { class: "select select-bordered", onchange: "this.form.submit();" } %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Services List -->
+    <div class="card bg-white shadow">
+      <div class="card-body">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="card-title">
+            Your Services
+            <% if params[:category].present? %>
+              <span class="badge badge-outline"><%= params[:category].humanize %></span>
+            <% end %>
+            <% if params[:status].present? && params[:status] != 'all' %>
+              <span class="badge badge-outline"><%= params[:status].humanize %></span>
+            <% end %>
+          </h2>
+          
+          <%= link_to new_hairstylist_service_path, class: "btn btn-primary" do %>
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+            </svg>
+            Add New Service
+          <% end %>
+        </div>
+
+        <% if @services.any? %>
+          <div class="space-y-4">
+            <% @services.each do |service| %>
+              <div class="border border-gray-200 rounded-lg p-6 hover:border-primary transition-colors">
+                <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+                  <!-- Service Info -->
+                  <div class="flex-1">
+                    <div class="flex items-start justify-between mb-3">
+                      <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-1">
+                          <%= service.name %>
+                          <% unless service.active? %>
+                            <span class="badge badge-warning badge-sm ml-2">Inactive</span>
+                          <% end %>
+                        </h3>
+                        <div class="flex items-center gap-3 text-sm text-gray-600">
+                          <span class="badge badge-outline badge-sm">
+                            <%= service.category.humanize %>
+                          </span>
+                          <span class="flex items-center gap-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <%= service.duration %> minutes
+                          </span>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <div class="text-2xl font-bold text-primary">
+                          $<%= service.price %>
+                        </div>
+                        <div class="text-sm text-gray-500">per service</div>
+                      </div>
+                    </div>
+
+                    <% if service.description.present? %>
+                      <p class="text-gray-700 mb-4">
+                        <%= service.description %>
+                      </p>
+                    <% end %>
+
+                    <% if service.special_equipment.present? %>
+                      <div class="text-sm text-gray-600 mb-2">
+                        <strong>Special Equipment:</strong> <%= service.special_equipment %>
+                      </div>
+                    <% end %>
+
+                    <% if service.preparation_notes.present? %>
+                      <div class="text-sm text-gray-600 mb-2">
+                        <strong>Preparation Notes:</strong> <%= service.preparation_notes %>
+                      </div>
+                    <% end %>
+
+                    <% if service.aftercare_instructions.present? %>
+                      <div class="text-sm text-gray-600 mb-2">
+                        <strong>Aftercare:</strong> <%= service.aftercare_instructions %>
+                      </div>
+                    <% end %>
+                  </div>
+
+                  <!-- Actions -->
+                  <div class="flex flex-col sm:flex-row lg:flex-col gap-2 lg:w-32">
+                    <%= link_to hairstylist_service_path(service), class: "btn btn-outline btn-sm" do %>
+                      <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                      </svg>
+                      View
+                    <% end %>
+
+                    <%= link_to edit_hairstylist_service_path(service), class: "btn btn-primary btn-sm" do %>
+                      <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                      </svg>
+                      Edit
+                    <% end %>
+
+                    <% if service.active? %>
+                      <%= button_to hairstylist_service_path(service), method: :delete, 
+                                    class: "btn btn-warning btn-sm",
+                                    confirm: "Are you sure you want to deactivate this service?",
+                                    title: "Deactivate Service" do %>
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636M5.636 18.364l12.728-12.728"></path>
+                        </svg>
+                        Deactivate
+                      <% end %>
+                    <% end %>
+                  </div>
+                </div>
+
+                <!-- Service Statistics -->
+                <div class="mt-4 pt-4 border-t border-gray-100">
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                    <div>
+                      <div class="text-lg font-semibold text-gray-900">
+                        <%= service.bookings.count %>
+                      </div>
+                      <div class="text-sm text-gray-500">Total Bookings</div>
+                    </div>
+                    <div>
+                      <div class="text-lg font-semibold text-success">
+                        <%= service.bookings.completed.count %>
+                      </div>
+                      <div class="text-sm text-gray-500">Completed</div>
+                    </div>
+                    <div>
+                      <div class="text-lg font-semibold text-primary">
+                        $<%= service.bookings.completed.sum { |b| service.price } %>
+                      </div>
+                      <div class="text-sm text-gray-500">Total Revenue</div>
+                    </div>
+                    <div>
+                      <div class="text-lg font-semibold text-info">
+                        <% reviews_count = service.bookings.joins(:reviews).where(reviews: { approved: true }).count %>
+                        <%= reviews_count %>
+                      </div>
+                      <div class="text-sm text-gray-500">Reviews</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+
+          <!-- Pagination -->
+          <div class="flex justify-center mt-8">
+            <%= paginate @services, theme: 'twitter_bootstrap_4' %>
+          </div>
+
+        <% else %>
+          <!-- Empty State -->
+          <div class="text-center py-12">
+            <div class="w-24 h-24 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
+              <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"></path>
+              </svg>
+            </div>
+            <h3 class="text-xl font-medium text-gray-900 mb-2">No services found</h3>
+            <p class="text-gray-600 mb-6">
+              <% if params[:category].present? || params[:status] == 'inactive' %>
+                No services match your current filters.
+              <% else %>
+                You haven't added any services yet. Create your first service to start receiving bookings.
+              <% end %>
+            </p>
+            <% if params[:category].present? || params[:status] == 'inactive' %>
+              <%= link_to "Clear Filters", hairstylist_services_path, class: "btn btn-outline mr-3" %>
+            <% end %>
+            <%= link_to "Add Your First Service", new_hairstylist_service_path, class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // PWA-like interactions
+  document.addEventListener('DOMContentLoaded', function() {
+    // Add smooth transitions for service cards
+    const serviceCards = document.querySelectorAll('.border-gray-200');
+    serviceCards.forEach(card => {
+      card.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-2px)';
+        this.style.boxShadow = '0 10px 25px rgba(0,0,0,0.1)';
+      });
+      
+      card.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+        this.style.boxShadow = '';
+      });
+    });
+
+    // Add loading states for action buttons
+    const actionButtons = document.querySelectorAll('.btn');
+    actionButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        if (!this.classList.contains('btn-outline')) {
+          this.classList.add('loading');
+        }
+      });
+    });
+
+    // Auto-refresh service statistics every 5 minutes
+    setInterval(() => {
+      // In production, this would fetch updated statistics via AJAX
+      console.log('Refreshing service statistics...');
+    }, 300000);
+  });
+</script>

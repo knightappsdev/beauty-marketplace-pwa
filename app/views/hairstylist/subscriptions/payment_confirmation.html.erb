@@ -1,0 +1,186 @@
+<% content_for :title, "Complete Payment" %>
+
+<div class="bg-gray-50 min-h-screen">
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="bg-white rounded-lg shadow-sm border p-8">
+      <div class="text-center mb-8">
+        <svg class="mx-auto h-12 w-12 text-indigo-600 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+        </svg>
+        <h1 class="text-3xl font-bold text-gray-900">Complete Your Payment</h1>
+        <p class="mt-2 text-gray-600">
+          Complete your <%= @subscription.plan_display_name %> subscription payment to get started
+        </p>
+      </div>
+
+      <!-- Subscription Details -->
+      <div class="bg-gray-50 rounded-lg p-6 mb-8">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Subscription Details</h2>
+        <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Plan</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @subscription.plan_display_name %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Billing Cycle</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @subscription.billing_cycle.titleize %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Amount</dt>
+            <dd class="mt-1 text-sm text-gray-900">$<%= @subscription.price %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Next Billing</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @subscription.expires_at&.strftime('%B %d, %Y') %></dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Stripe Payment Element -->
+      <div id="payment-element">
+        <!-- Stripe Elements will create form elements here -->
+      </div>
+
+      <div id="payment-message" class="hidden mt-4 p-4 rounded-md"></div>
+
+      <button id="submit-button" class="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-4 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+        <div class="spinner hidden" id="spinner"></div>
+        <span id="button-text">Complete Payment</span>
+      </button>
+
+      <div class="mt-6 text-center">
+        <p class="text-sm text-gray-500">
+          Powered by <span class="font-medium">Stripe</span> - Your payment information is secure
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Include Stripe.js -->
+<script src="https://js.stripe.com/v3/"></script>
+
+<script>
+// Initialize Stripe
+const stripe = Stripe('<%= Rails.application.credentials.dig(:stripe, :publishable_key) || ENV["STRIPE_PUBLISHABLE_KEY"] %>');
+
+let elements;
+
+initialize();
+checkStatus();
+
+document.querySelector("#submit-button").addEventListener("click", handleSubmit);
+
+async function initialize() {
+  const clientSecret = '<%= @client_secret %>';
+  
+  elements = stripe.elements({ clientSecret });
+
+  const paymentElementOptions = {
+    layout: "tabs",
+  };
+
+  const paymentElement = elements.create("payment", paymentElementOptions);
+  paymentElement.mount("#payment-element");
+}
+
+async function handleSubmit(e) {
+  e.preventDefault();
+  setLoading(true);
+
+  const { error } = await stripe.confirmPayment({
+    elements,
+    confirmParams: {
+      // Make sure to change this to your payment completion page
+      return_url: '<%= hairstylist_subscriptions_url %>?payment=success',
+    },
+  });
+
+  if (error.type === "card_error" || error.type === "validation_error") {
+    showMessage(error.message);
+  } else {
+    showMessage("An unexpected error occurred.");
+  }
+
+  setLoading(false);
+}
+
+// Fetches the payment intent status after payment submission
+async function checkStatus() {
+  const clientSecret = new URLSearchParams(window.location.search).get(
+    "payment_intent_client_secret"
+  );
+
+  if (!clientSecret) {
+    return;
+  }
+
+  const { paymentIntent } = await stripe.retrievePaymentIntent(clientSecret);
+
+  switch (paymentIntent.status) {
+    case "succeeded":
+      showMessage("Payment succeeded!");
+      setTimeout(() => {
+        window.location.href = '<%= hairstylist_subscriptions_path %>';
+      }, 2000);
+      break;
+    case "processing":
+      showMessage("Your payment is processing.");
+      break;
+    case "requires_payment_method":
+      showMessage("Your payment was not successful, please try again.");
+      break;
+    default:
+      showMessage("Something went wrong.");
+      break;
+  }
+}
+
+function showMessage(messageText) {
+  const messageContainer = document.querySelector("#payment-message");
+
+  messageContainer.classList.remove("hidden");
+  messageContainer.textContent = messageText;
+
+  // Determine if it's an error or success message
+  if (messageText.includes("succeeded") || messageText.includes("processing")) {
+    messageContainer.className = "mt-4 p-4 rounded-md bg-green-50 text-green-800";
+  } else {
+    messageContainer.className = "mt-4 p-4 rounded-md bg-red-50 text-red-800";
+  }
+
+  setTimeout(function () {
+    messageContainer.classList.add("hidden");
+  }, 4000);
+}
+
+// Show a spinner on payment submission
+function setLoading(isLoading) {
+  if (isLoading) {
+    // Disable the button and show a spinner
+    document.querySelector("#submit-button").disabled = true;
+    document.querySelector("#spinner").classList.remove("hidden");
+    document.querySelector("#button-text").textContent = "Processing...";
+  } else {
+    document.querySelector("#submit-button").disabled = false;
+    document.querySelector("#spinner").classList.add("hidden");
+    document.querySelector("#button-text").textContent = "Complete Payment";
+  }
+}
+</script>
+
+<style>
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255,255,255,.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+</style>
